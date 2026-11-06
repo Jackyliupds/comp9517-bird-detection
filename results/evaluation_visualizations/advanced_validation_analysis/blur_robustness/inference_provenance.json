@@ -1,0 +1,19 @@
+{
+  "cache_key": "02371165dc6f95cc",
+  "model_load_warnings": [
+    "Trying to unpickle estimator PCA from version 1.6.1 when using version 1.9.1. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:\nhttps://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations",
+    "Trying to unpickle estimator SVC from version 1.6.1 when using version 1.9.1. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:\nhttps://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations",
+    "Trying to unpickle estimator StandardScaler from version 1.6.1 when using version 1.9.1. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:\nhttps://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations"
+  ],
+  "elapsed_seconds": 1412.1539532500028,
+  "reused_checkpoints": 0,
+  "models_completed": [
+    "baseline_svm",
+    "pso_svm",
+    "yolo_full"
+  ],
+  "conditions_per_image": 4,
+  "image_count": 48,
+  "note": "Elapsed shared-feature export costs are not fair per-model latency measurements.",
+  "fusion_status": "pending_original_inference_code"
+}

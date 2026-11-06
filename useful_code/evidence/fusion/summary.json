@@ -1,0 +1,50 @@
+{
+  "original_script_reproduced": true,
+  "image_count": 9,
+  "historical_bitwise_identical": false,
+  "historical_note": "Candidate counts differ. Do not claim exact historical reproduction; full validation agreement is audited before testing.",
+  "reference_script_sha256": "72ec42a40cccd6bbacc2c9b1befac08c9090823b870f2993949b39316178c0fd",
+  "detector_sha256": "f6dc14dc12cc79eafa730a5fe521c743747c2cd48142e66cd2ed9db8d48bc9eb",
+  "weights_sha256": "880d2545016010bf058665aaaadb395799028835dd1980dc60797b4edd1d9e5e",
+  "native_max_det": 1000,
+  "common_max_det": 300,
+  "runtime": {
+    "cpu_model": "Apple M5",
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "python": "3.14.2 (main, Dec  5 2025, 16:49:16) [Clang 17.0.0 (clang-1700.4.4.1)]",
+    "versions": {
+      "numpy": "2.5.3",
+      "opencv-python": "5.0.0.93",
+      "scikit-learn": "1.9.1",
+      "joblib": "1.6.0",
+      "Pillow": "12.3.0",
+      "torch": "2.14.1",
+      "torchvision": "0.29.1",
+      "ultralytics": "8.4.190",
+      "matplotlib": "3.11.2",
+      "threadpoolctl": "3.7.0"
+    },
+    "torch_threads": 4,
+    "opencv_threads": 1,
+    "threadpools": [
+      {
+        "user_api": "openmp",
+        "internal_api": "openmp",
+        "num_threads": 4,
+        "prefix": "libomp",
+        "filepath": "/Users/jacky/PyCharmMiscProject/comp9517/.venv/lib/python3.14/site-packages/torch/lib/libomp.dylib",
+        "version": null
+      },
+      {
+        "user_api": "openmp",
+        "internal_api": "openmp",
+        "num_threads": 1,
+        "prefix": "libomp",
+        "filepath": "/Users/jacky/PyCharmMiscProject/comp9517/.venv/lib/python3.14/site-packages/sklearn/.dylibs/libomp.dylib",
+        "version": null
+      }
+    ],
+    "blas_limit_requested": 1,
+    "note": "Apple Accelerate may not expose a controllable BLAS pool; worker count is not assumed verified."
+  }
+}

@@ -1,0 +1,5 @@
+method,accuracy_cohort,ap50,recall,fp_per_image,timing_cohort,timing_status,mean_ms,median_ms,p95_ms
+baseline_svm,203 validation images / 1436 GT,0.048122753931174884,0.06824512534818941,2.2364532019704435,Fixed count-stratified 48 clean validation images,measured,4068.675139506944,3847.2326875,5242.0803375
+pso_svm,203 validation images / 1436 GT,0.03702140793084383,0.06476323119777158,3.9310344827586206,Fixed count-stratified 48 clean validation images,measured,4724.709928847222,4470.7733960000005,6868.719524949996
+yolo_full,203 validation images / 1436 GT,0.8482214742762948,0.7771587743732591,0.8226600985221675,Fixed count-stratified 48 clean validation images,measured,19.636072055555555,19.1047915,22.691668749999998
+yolo_fusion,203 validation images / 1436 GT,0.8674820485683166,0.8064066852367688,0.9655172413793104,Fixed count-stratified 48 clean validation images,pending_original_inference_code,,,

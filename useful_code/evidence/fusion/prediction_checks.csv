@@ -1,0 +1,10 @@
+image_id,original_script_reproduced,native_boxes,common_max_det,actual_boxes,historical_boxes,actual_ap50,historical_ap50,actual_tp,historical_tp,actual_fp,historical_fp,actual_fn,historical_fn
+beach_bird_1370.jpg,True,639,300,300,300,0.919092422078598,0.919092422078598,27,27,6,6,6,6
+beach_bird_1373.jpg,True,274,300,274,274,0.9664589021003569,0.9664589021003569,45,45,2,2,8,8
+beach_bird_1377.jpg,True,109,300,109,109,,,0,0,0,0,0,0
+beach_bird_1381.jpg,True,87,300,87,87,,,0,0,1,1,0,0
+beach_bird_1390.jpg,True,82,300,82,87,0.7963696369636964,0.7963696369636964,12,12,4,4,2,2
+beach_bird_1404.jpg,True,8,300,8,10,1.0,1.0,2,2,0,0,0,0
+beach_bird_1415.jpg,True,122,300,122,122,0.9669966996699667,0.9669966996699667,5,5,1,1,0,0
+beach_bird_1425.jpg,True,47,300,47,47,1.0,1.0,1,1,0,0,0,0
+beach_bird_1497.jpg,True,26,300,26,29,0.0,0.0,0,0,4,4,4,4

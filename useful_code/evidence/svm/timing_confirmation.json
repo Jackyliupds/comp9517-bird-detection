@@ -1,0 +1,55 @@
+{
+  "source": "SVM/PSO owner clarification relayed by the user in this conversation",
+  "confirmed_on": "2026-11-04",
+  "historical_stage_timing_records_preserved": false,
+  "reason": "The configuration cell reset the training timing dictionary; the delivered run_summary.json has an empty timing_seconds object.",
+  "all_six_stage_numbers_are_estimates": true,
+  "estimates_have_original_timer_support": false,
+  "estimates_were_remeasured": false,
+  "unsupported_stage_estimates": [
+    {"stage": "Sample collection and HOG extraction", "estimated_seconds": 0.5, "status": "unmeasured_estimate_excluded_from_results"},
+    {"stage": "Initial preprocessing and mining-model SVM fit", "estimated_seconds": 10, "status": "unmeasured_estimate_excluded_from_results"},
+    {"stage": "Hard-negative mining", "estimated_seconds": 5, "status": "unmeasured_estimate_excluded_from_results"},
+    {"stage": "Final scaling and PCA", "estimated_seconds": 2, "status": "unmeasured_estimate_excluded_from_results"},
+    {"stage": "Baseline SVM final fit", "estimated_seconds": 300, "status": "unmeasured_estimate_excluded_from_results"},
+    {"stage": "PSO-SVM final fit", "estimated_seconds": 600, "status": "unmeasured_estimate_excluded_from_results"}
+  ],
+  "estimate_derived_totals_excluded_from_results": true,
+  "confirmed_stage_scopes": {
+    "sample_collection": {
+      "reads_preexisting_feature_cache": false,
+      "includes": ["Image reading", "Candidate generation", "Positive/negative filtering", "HOG extraction", "Final patch sampling"]
+    },
+    "hard_negative_mining": {
+      "reads_preexisting_feature_cache": false,
+      "includes": ["Image reading", "Candidate generation and filtering", "HOG extraction", "Feature transforms", "SVM scoring", "NMS hard-negative selection"]
+    },
+    "final_fit": {
+      "uses_in_memory_preprocessed_features": true,
+      "includes": ["Final SVM fitting only"],
+      "excludes": ["HOG", "PCA", "PSO search"]
+    },
+    "pso_search": {
+      "uses_precomputed_in_memory_validation_features": true,
+      "includes": ["Candidate SVM fitting", "Validation scoring", "NMS", "AP calculation"],
+      "excludes": ["Validation feature-cache preparation", "Final model fitting", "Small PSO update overhead"]
+    }
+  },
+  "record_supported_rounded_seconds": {
+    "pso_64_candidate_evaluations": 2519.54,
+    "baseline_svm_240_test_images": 1214.85,
+    "pso_svm_240_test_images": 1435.06
+  },
+  "owner_reported_environment": {
+    "device": "13-inch MacBook Air, Apple M5",
+    "compute": "CPU; no GPU",
+    "os": "macOS 26.6.2 ARM64",
+    "python": "3.12.14",
+    "numpy": "2.3.5",
+    "opencv": "5.0.0",
+    "sklearn": "1.6.1",
+    "thread_setting": "OpenCV and controlled numerical libraries requested single-thread execution",
+    "actual_worker_counts_independently_verified": false
+  },
+  "handling": "Archive estimates as source evidence only. Keep stage, final-fit and complete-training values null/blank in measured result tables. Close the historical-timer follow-up as confirmed not recorded; do not retrain to invent historical durations."
+}

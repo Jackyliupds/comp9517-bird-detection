@@ -1,0 +1,8 @@
+{
+  "source": "input_materials/original_inference_code/batch_predict_v4.py",
+  "source_sha256": "72ec42a40cccd6bbacc2c9b1befac08c9090823b870f2993949b39316178c0fd",
+  "method": "Full image plus edge-filtered slices followed by torchvision NMS",
+  "wrapper": "detectors.FusionDetector",
+  "original_source_changed": false,
+  "validation_reference": "configs/fusion/export_metadata.json"
+}

@@ -1,0 +1,51 @@
+{
+  "source": "Teammate timing information pasted by the user in this conversation on 2026-11-03",
+  "evidence_status": "Reported information; YOLO original logs and their arithmetic attachment have not been located locally. SVM search and historical inference numbers can be checked against delivered artifacts.",
+  "baseline_svm": {
+    "final_fit_seconds": null,
+    "complete_training_seconds": null,
+    "missing_reason": "Timing dictionary was reset; final fitting and complete preparation times were not preserved.",
+    "historical_test_images": 240,
+    "historical_test_inference_seconds_rounded": 1214.85,
+    "historical_hardware": "Not supplied",
+    "inference_boundary": "Image reading, proposals, HOG, feature transforms, SVM scoring, NMS"
+  },
+  "pso_svm": {
+    "final_fit_seconds": null,
+    "complete_training_seconds": null,
+    "search_evaluation_seconds_rounded": 2519.54,
+    "particles": 8,
+    "iterations": 8,
+    "candidate_evaluations": 64,
+    "training_patches_per_candidate": 2000,
+    "search_validation_images": 24,
+    "search_boundary": "Candidate SVM fit, validation proposal scoring, NMS, AP calculation",
+    "search_excludes": "Pre-extracted validation features, final retraining, small PSO-update overhead",
+    "historical_test_images": 240,
+    "historical_test_inference_seconds_rounded": 1435.06,
+    "historical_hardware": "Not supplied"
+  },
+  "shared_svm_preparation": {
+    "stages": ["HOG extraction", "Initial model fit", "Hard-negative mining", "Final scaling and PCA"],
+    "final_training_patches": 6544,
+    "final_feature_dimensions": 64
+  },
+  "yolo": {
+    "reported_cpu": "AMD Ryzen 7 H 255",
+    "threads": 4,
+    "gpu_used": false,
+    "pretrained_weights": "COCO-pretrained YOLO11n",
+    "epochs": 100,
+    "batch": 4,
+    "input_size": [512, 512],
+    "training_images": 1369,
+    "saved_epoch_segments_seconds_approx": 20880,
+    "including_interrupted_recomputation_seconds_approx": 21180,
+    "timing_note": "Approximate segmented runtime including training-time validation, excluding lid-closed downtime; not an exact complete wall-clock measurement. Original logs/calculation attachment pending local verification."
+  },
+  "yolo_fusion": {
+    "shares_yolo_weights": true,
+    "additional_training_seconds_reported": 0,
+    "inference_code_status": "Original runnable full-image plus slicing and fusion implementation still required"
+  }
+}

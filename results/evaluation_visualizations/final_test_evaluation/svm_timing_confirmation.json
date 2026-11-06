@@ -1,0 +1,76 @@
+{
+  "confirmation_path": "/Users/jacky/PyCharmMiscProject/comp9517/input_materials/timing_handoffs/svm_timing_confirmation_20261104.json",
+  "confirmation_sha256": "11f2aa64008b8c28580c279ed88a23411ed9de49e98fa294cc758b9144eedfed",
+  "confirmation_date": "2026-11-04",
+  "status": "confirmed_not_recorded",
+  "historical_timer_followup_closed": true,
+  "unsupported_estimates_excluded_from_results": true,
+  "estimate_derived_totals_excluded_from_results": true,
+  "missing_values_are_not_zero": true,
+  "new_training_or_retiming_performed": false,
+  "confirmed_stage_scopes": {
+    "sample_collection": {
+      "reads_preexisting_feature_cache": false,
+      "includes": [
+        "Image reading",
+        "Candidate generation",
+        "Positive/negative filtering",
+        "HOG extraction",
+        "Final patch sampling"
+      ]
+    },
+    "hard_negative_mining": {
+      "reads_preexisting_feature_cache": false,
+      "includes": [
+        "Image reading",
+        "Candidate generation and filtering",
+        "HOG extraction",
+        "Feature transforms",
+        "SVM scoring",
+        "NMS hard-negative selection"
+      ]
+    },
+    "final_fit": {
+      "uses_in_memory_preprocessed_features": true,
+      "includes": [
+        "Final SVM fitting only"
+      ],
+      "excludes": [
+        "HOG",
+        "PCA",
+        "PSO search"
+      ]
+    },
+    "pso_search": {
+      "uses_precomputed_in_memory_validation_features": true,
+      "includes": [
+        "Candidate SVM fitting",
+        "Validation scoring",
+        "NMS",
+        "AP calculation"
+      ],
+      "excludes": [
+        "Validation feature-cache preparation",
+        "Final model fitting",
+        "Small PSO update overhead"
+      ]
+    }
+  },
+  "owner_reported_environment": {
+    "device": "13-inch MacBook Air, Apple M5",
+    "compute": "CPU; no GPU",
+    "os": "macOS 26.6.2 ARM64",
+    "python": "3.12.14",
+    "numpy": "2.3.5",
+    "opencv": "5.0.0",
+    "sklearn": "1.6.1",
+    "thread_setting": "OpenCV and controlled numerical libraries requested single-thread execution",
+    "actual_worker_counts_independently_verified": false
+  },
+  "verified_pso_candidate_evaluation_seconds": 2519.5440668330994,
+  "verified_historical_test_inference_seconds": {
+    "baseline_svm": 1214.8462825829629,
+    "pso_svm": 1435.059840042144
+  },
+  "note": "The missing-data explanation is resolved; numerical final-fit and complete-training comparisons remain unavailable. No further request for nonexistent historical timers is pending."
+}

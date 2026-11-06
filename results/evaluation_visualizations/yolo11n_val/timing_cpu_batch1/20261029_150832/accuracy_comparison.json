@@ -1,0 +1,50 @@
+{
+  "timed_protocol_metrics": {
+    "image_count": 291,
+    "gt_count": 1843,
+    "evaluated_predictions": 26037,
+    "iou_threshold": 0.5,
+    "max_det": 1000,
+    "map50": 0.8593943946916567,
+    "confidence_threshold": 0.25,
+    "tp": 1582,
+    "fp": 544,
+    "fn": 261,
+    "precision": 0.7441204139228599,
+    "recall": 0.8583830710797613,
+    "f1": 0.7971781305114638
+  },
+  "original_saved_export_metrics": {
+    "image_count": 291,
+    "gt_count": 1843,
+    "evaluated_predictions": 26038,
+    "iou_threshold": 0.5,
+    "max_det": 1000,
+    "map50": 0.8593943378193075,
+    "confidence_threshold": 0.25,
+    "tp": 1582,
+    "fp": 544,
+    "fn": 261,
+    "precision": 0.7441204139228599,
+    "recall": 0.8583830710797613,
+    "method": "YOLO11n full-image baseline",
+    "split": "val",
+    "ap_definition": "101-point interpolated precision; single class; all areas",
+    "export_confidence_floor": 0.001
+  },
+  "images_with_same_prediction_shape": 290,
+  "images_with_close_ordered_arrays": 282,
+  "array_tolerance": {
+    "rtol": 1e-05,
+    "atol": 0.001
+  },
+  "images_with_changed_prediction_count": [
+    "beach_bird_1537.jpg"
+  ],
+  "map50_difference": 5.6872349163406e-08,
+  "tp_difference": 0,
+  "fp_difference": 0,
+  "fn_difference": 0,
+  "scope": "Re-evaluated first timed pass using original metric code and current GT; not an independent metric verification.",
+  "annotation_note": "An empty-label image with visible birds was previously flagged; metrics remain based on supplied labels."
+}

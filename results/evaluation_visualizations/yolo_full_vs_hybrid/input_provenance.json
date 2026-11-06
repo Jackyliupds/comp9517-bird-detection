@@ -1,0 +1,143 @@
+{
+  "generated_at": "2026-10-29T17:03:22.172109+11:00",
+  "input_audit": [
+    {
+      "method": "full",
+      "image_count": 291,
+      "prediction_count": 26037,
+      "max_boxes_per_image": 749,
+      "images_at_cap": 0,
+      "prediction_sha256": "3c59fc4f7fd0879501e2d641c9200c0a444571d535071cea6ae07472edcb6657",
+      "prediction_path": "/Users/jacky/PyCharmMiscProject/comp9517/evaluation_visualizations/yolo11n_val/timing_cpu_batch1/20261029_150832/timed_protocol_predictions.csv"
+    },
+    {
+      "method": "hybrid",
+      "image_count": 291,
+      "prediction_count": 31079,
+      "max_boxes_per_image": 670,
+      "images_at_cap": 0,
+      "prediction_sha256": "b6e93e9f84843eaa08a11d43202d035277e84b009fd2ddac4d50ed198ad0ebc3",
+      "prediction_path": "/Users/jacky/PyCharmMiscProject/comp9517/team_handoffs/yolo11n_full_plus_sliced_20261029/predictions.csv"
+    }
+  ],
+  "full_timing_run": "20261029_150832",
+  "full_weights_verified_sha256": "880d2545016010bf058665aaaadb395799028835dd1980dc60797b4edd1d9e5e",
+  "hybrid_reported_weights_sha256": "880d2545016010bf058665aaaadb395799028835dd1980dc60797b4edd1d9e5e",
+  "validation_labels_sha256": "e7f70ceff361dec42341449c2a0c30227397cd3b312b0250163536219a9d88a9",
+  "group_definitions": {
+    "size": {
+      "measure": "GT normalized box area: width_fraction * height_fraction",
+      "source": "All positive GT objects in training labels; linear tertiles",
+      "q1": 0.003762167178999999,
+      "q2": 0.017022023607333327,
+      "small": "area <= q1",
+      "medium": "q1 < area <= q2",
+      "large": "area > q2",
+      "note": "Dataset-relative area groups, not COCO size categories or post-resize pixel groups."
+    },
+    "density": {
+      "measure": "GT birds per original image; count proxy for density",
+      "source": "Positive training-image counts; higher quantiles at 0.5 and 0.9",
+      "q50": 4,
+      "q90": 16,
+      "empty": "0 GT",
+      "low": "1-4",
+      "medium": "5-16",
+      "high": ">16"
+    },
+    "provenance": {
+      "run_id": "20261029_150832",
+      "predictions_sha256": "3c59fc4f7fd0879501e2d641c9200c0a444571d535071cea6ae07472edcb6657",
+      "validation_labels_sha256": "e7f70ceff361dec42341449c2a0c30227397cd3b312b0250163536219a9d88a9",
+      "training_labels_sha256": "61855db02fe54e7a8ecb3b185708d37c0e224c7911b7ad7cf9b3f85f14959bac",
+      "train_images": 1369,
+      "train_gt_count": 8663,
+      "validation_images": 291,
+      "validation_gt_count": 1843,
+      "annotation_review_pending": [
+        "beach_bird_1435.jpg"
+      ]
+    },
+    "protocol": {
+      "iou": 0.5,
+      "max_det": 1000,
+      "baseline_threshold": 0.25,
+      "prediction_export_floor": 0.001,
+      "ap": "101-point interpolated precision; IoU 0.5",
+      "split": "val",
+      "test_accessed": false
+    }
+  },
+  "full_software": {
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "python": "3.14.2 (main, Dec  5 2025, 16:49:16) [Clang 17.0.0 (clang-1700.4.4.1)]",
+    "executable": "/Users/jacky/PyCharmMiscProject/comp9517/.venv/bin/python",
+    "torch": "2.14.1",
+    "torchvision": "0.29.1",
+    "ultralytics": "8.4.190",
+    "numpy": "2.5.3",
+    "cpu_threads": 4,
+    "interop_threads": 10,
+    "hardware": {
+      "cpu_model": "Apple M5",
+      "physical_cores": 10,
+      "logical_cores": 10,
+      "memory_bytes": 17179869184,
+      "source": "Live sysctl CPU model and psutil core/memory queries"
+    },
+    "cpu_percent_before": 0.0
+  },
+  "hybrid_metadata": {
+    "split": "val",
+    "method": "YOLO11n full-image pass + sliced inference, merged",
+    "image_count": 291,
+    "prediction_count": 31079,
+    "use_full_image_pass": true,
+    "tile": 256,
+    "overlap": 128,
+    "edge_margin": 2,
+    "tile_nms_iou": 0.7,
+    "merge_nms_iou": 0.5,
+    "max_det_per_tile": 1000,
+    "max_det_per_image": 1000,
+    "conf": 0.001,
+    "imgsz": 512,
+    "class_names": {
+      "0": "bird"
+    },
+    "coordinate_format": "xyxy, original-image pixels, top-left origin",
+    "weights_sha256": "880d2545016010bf058665aaaadb395799028835dd1980dc60797b4edd1d9e5e",
+    "ultralytics_version": "8.4.191",
+    "torch_version": "2.14.1",
+    "torchvision_version": "0.29.1",
+    "boxes_from_full_image_pass": 26197,
+    "raw_tile_boxes": 171493,
+    "dropped_tile_edge": 102978,
+    "tiles_run": 2619,
+    "tiles_at_max_det": 0,
+    "images_at_max_det": 0,
+    "full_image_pass_seconds": 15.772144556045532,
+    "tiles_seconds": 148.67264342308044,
+    "merge_seconds": 0.16592669486999512,
+    "export_wall_seconds": 166.37943196296692,
+    "slowdown_vs_full_image": 10.548941608526722,
+    "timing_note": "Excludes warm-up. All timings measured on the same machine in one run. full_image_pass_seconds is the comparable full-image baseline cost.",
+    "test_set_used": false
+  },
+  "protocol": {
+    "split": "val",
+    "iou": 0.5,
+    "ap": "101-point interpolated precision",
+    "shared_confidence": 0.25,
+    "max_det": 1000,
+    "export_floor": 0.001
+  },
+  "limits": [
+    "Hybrid export reports matching weights SHA; the CSV does not independently prove the generating weights.",
+    "Ultralytics differs: full 8.4.190 versus hybrid 8.4.191.",
+    "Hybrid includes a full-image branch, tiles and merge NMS=0.5; changes do not isolate slicing alone.",
+    "Local warmed CPU timing and hybrid exporter wall time have unverified host comparability and different timing boundaries.",
+    "Current supplied labels include a flagged empty-GT image with visible birds."
+  ]
+}

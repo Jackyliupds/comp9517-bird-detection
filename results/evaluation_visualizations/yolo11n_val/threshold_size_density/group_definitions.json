@@ -1,0 +1,44 @@
+{
+  "size": {
+    "measure": "GT normalized box area: width_fraction * height_fraction",
+    "source": "All positive GT objects in training labels; linear tertiles",
+    "q1": 0.003762167178999999,
+    "q2": 0.017022023607333327,
+    "small": "area <= q1",
+    "medium": "q1 < area <= q2",
+    "large": "area > q2",
+    "note": "Dataset-relative area groups, not COCO size categories or post-resize pixel groups."
+  },
+  "density": {
+    "measure": "GT birds per original image; count proxy for density",
+    "source": "Positive training-image counts; higher quantiles at 0.5 and 0.9",
+    "q50": 4,
+    "q90": 16,
+    "empty": "0 GT",
+    "low": "1-4",
+    "medium": "5-16",
+    "high": ">16"
+  },
+  "provenance": {
+    "run_id": "20261029_150832",
+    "predictions_sha256": "3c59fc4f7fd0879501e2d641c9200c0a444571d535071cea6ae07472edcb6657",
+    "validation_labels_sha256": "e7f70ceff361dec42341449c2a0c30227397cd3b312b0250163536219a9d88a9",
+    "training_labels_sha256": "61855db02fe54e7a8ecb3b185708d37c0e224c7911b7ad7cf9b3f85f14959bac",
+    "train_images": 1369,
+    "train_gt_count": 8663,
+    "validation_images": 291,
+    "validation_gt_count": 1843,
+    "annotation_review_pending": [
+      "beach_bird_1435.jpg"
+    ]
+  },
+  "protocol": {
+    "iou": 0.5,
+    "max_det": 1000,
+    "baseline_threshold": 0.25,
+    "prediction_export_floor": 0.001,
+    "ap": "101-point interpolated precision; IoU 0.5",
+    "split": "val",
+    "test_accessed": false
+  }
+}

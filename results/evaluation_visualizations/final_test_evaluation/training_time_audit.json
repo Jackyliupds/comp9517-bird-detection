@@ -1,0 +1,212 @@
+{
+  "training_rows": [
+    {
+      "method": "baseline_svm",
+      "time_item": "Original final model fitting",
+      "seconds": null,
+      "status": "confirmed_not_recorded",
+      "scope": "Owner confirms no timer was retained after configuration rerun; unsupported fitting estimates are excluded.",
+      "source": "Delivered run_summary.json and owner confirmation"
+    },
+    {
+      "method": "pso_svm",
+      "time_item": "Original final model fitting",
+      "seconds": null,
+      "status": "confirmed_not_recorded",
+      "scope": "Owner confirms no timer was retained after configuration rerun; unsupported fitting estimates are excluded.",
+      "source": "Delivered run_summary.json and owner confirmation"
+    },
+    {
+      "method": "svm_shared",
+      "time_item": "Shared training preparation",
+      "seconds": null,
+      "status": "confirmed_not_recorded",
+      "scope": "Collection/HOG, initial preprocessing/mining-model fit, mining, final scaling/PCA; no supported stage timers.",
+      "source": "Owner confirmation"
+    },
+    {
+      "method": "baseline_svm",
+      "time_item": "Complete historical training pipeline",
+      "seconds": null,
+      "status": "confirmed_not_recorded",
+      "scope": "No supported complete total; do not sum unsupported stage estimates with measured search cost.",
+      "source": "Owner confirmation"
+    },
+    {
+      "method": "pso_svm",
+      "time_item": "Complete historical training pipeline",
+      "seconds": null,
+      "status": "confirmed_not_recorded",
+      "scope": "No supported complete total; do not sum unsupported stage estimates with measured search cost.",
+      "source": "Owner confirmation"
+    },
+    {
+      "method": "pso_svm",
+      "time_item": "64 search candidate evaluations",
+      "seconds": 2519.5440668330994,
+      "status": "verified_saved_trials",
+      "scope": "Candidate fit + scoring of precomputed in-memory validation features + NMS + AP; excludes validation feature preparation and final refit.",
+      "source": "pso_trials.csv"
+    },
+    {
+      "method": "yolo_full",
+      "time_item": "Sum of saved cumulative-time segments",
+      "seconds": 20856.94,
+      "status": "verified_csv_accounting_approximate_runtime",
+      "scope": "100 saved epochs including training-time validation; excludes unlogged abandoned work and is not exact full wall-clock time.",
+      "source": "Original handoff results.csv"
+    },
+    {
+      "method": "yolo_full",
+      "time_item": "Runtime including interrupted recomputation",
+      "seconds": null,
+      "status": "unverified_left_blank",
+      "scope": "Teammate reported about 5h53m; original resume/interruption logs needed to verify extra work.",
+      "source": "Teammate report only"
+    },
+    {
+      "method": "yolo_fusion",
+      "time_item": "Additional training",
+      "seconds": 0,
+      "status": "reported_shared_weights",
+      "scope": "No additional training reported; C fusion metadata declares the same weights SHA. This is not zero inference cost.",
+      "source": "Teammate report and fusion metadata"
+    }
+  ],
+  "yolo_segments": [
+    {
+      "segment": 1,
+      "first_saved_epoch": 1,
+      "last_saved_epoch": 53,
+      "saved_epochs": 53,
+      "first_cumulative_seconds": 214.876,
+      "terminal_cumulative_seconds": 10144.8
+    },
+    {
+      "segment": 2,
+      "first_saved_epoch": 54,
+      "last_saved_epoch": 87,
+      "saved_epochs": 34,
+      "first_cumulative_seconds": 277.668,
+      "terminal_cumulative_seconds": 8417.95
+    },
+    {
+      "segment": 3,
+      "first_saved_epoch": 88,
+      "last_saved_epoch": 94,
+      "saved_epochs": 7,
+      "first_cumulative_seconds": 189.148,
+      "terminal_cumulative_seconds": 1244.16
+    },
+    {
+      "segment": 4,
+      "first_saved_epoch": 95,
+      "last_saved_epoch": 100,
+      "saved_epochs": 6,
+      "first_cumulative_seconds": 188.679,
+      "terminal_cumulative_seconds": 1050.03
+    }
+  ],
+  "yolo_saved_epochs": 100,
+  "yolo_saved_segment_seconds": 20856.94,
+  "yolo_rounded_5h48m_consistent": true,
+  "yolo_complete_wall_seconds": null,
+  "yolo_recomputation_inclusive_seconds": null,
+  "yolo_configuration_verified_from_args": {
+    "epochs": "100",
+    "batch": "4",
+    "imgsz": "512",
+    "device": "cpu",
+    "pretrained": "true",
+    "resume": "C:\\Users\\19551\\Documents\\Codex\\2026-09-03\\be\\yolo_cpu\\runs\\yolo11n_pretrained_baseline\\weights\\last.pt"
+  },
+  "yolo_cpu_model": "AMD Ryzen 7 H 255 (reported, not verified by these logs)",
+  "pso_candidate_count": 64,
+  "pso_search_seconds": 2519.5440668330994,
+  "svm_final_fit_seconds": {
+    "baseline_svm": null,
+    "pso_svm": null
+  },
+  "hardware_and_scope_comparable_for_complete_training": false,
+  "note": "Historical SVM hardware/software are owner-reported; actual thread effectiveness was not independently verified. Missing historical stage durations stay blank. Measured search cost is not a complete training total; complete-training speed ranking is unsupported.",
+  "svm_complete_training_seconds": {
+    "baseline_svm": null,
+    "pso_svm": null
+  },
+  "svm_timing_owner_confirmation": {
+    "confirmation_path": "/Users/jacky/PyCharmMiscProject/comp9517/input_materials/timing_handoffs/svm_timing_confirmation_20261104.json",
+    "confirmation_sha256": "11f2aa64008b8c28580c279ed88a23411ed9de49e98fa294cc758b9144eedfed",
+    "confirmation_date": "2026-11-04",
+    "status": "confirmed_not_recorded",
+    "historical_timer_followup_closed": true,
+    "unsupported_estimates_excluded_from_results": true,
+    "estimate_derived_totals_excluded_from_results": true,
+    "missing_values_are_not_zero": true,
+    "new_training_or_retiming_performed": false,
+    "confirmed_stage_scopes": {
+      "sample_collection": {
+        "reads_preexisting_feature_cache": false,
+        "includes": [
+          "Image reading",
+          "Candidate generation",
+          "Positive/negative filtering",
+          "HOG extraction",
+          "Final patch sampling"
+        ]
+      },
+      "hard_negative_mining": {
+        "reads_preexisting_feature_cache": false,
+        "includes": [
+          "Image reading",
+          "Candidate generation and filtering",
+          "HOG extraction",
+          "Feature transforms",
+          "SVM scoring",
+          "NMS hard-negative selection"
+        ]
+      },
+      "final_fit": {
+        "uses_in_memory_preprocessed_features": true,
+        "includes": [
+          "Final SVM fitting only"
+        ],
+        "excludes": [
+          "HOG",
+          "PCA",
+          "PSO search"
+        ]
+      },
+      "pso_search": {
+        "uses_precomputed_in_memory_validation_features": true,
+        "includes": [
+          "Candidate SVM fitting",
+          "Validation scoring",
+          "NMS",
+          "AP calculation"
+        ],
+        "excludes": [
+          "Validation feature-cache preparation",
+          "Final model fitting",
+          "Small PSO update overhead"
+        ]
+      }
+    },
+    "owner_reported_environment": {
+      "device": "13-inch MacBook Air, Apple M5",
+      "compute": "CPU; no GPU",
+      "os": "macOS 26.6.2 ARM64",
+      "python": "3.12.14",
+      "numpy": "2.3.5",
+      "opencv": "5.0.0",
+      "sklearn": "1.6.1",
+      "thread_setting": "OpenCV and controlled numerical libraries requested single-thread execution",
+      "actual_worker_counts_independently_verified": false
+    },
+    "verified_pso_candidate_evaluation_seconds": 2519.5440668330994,
+    "verified_historical_test_inference_seconds": {
+      "baseline_svm": 1214.8462825829629,
+      "pso_svm": 1435.059840042144
+    },
+    "note": "The missing-data explanation is resolved; numerical final-fit and complete-training comparisons remain unavailable. No further request for nonexistent historical timers is pending."
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "settings_version": "0.0.8",
+  "datasets_dir": "/Users/jacky/PyCharmMiscProject/comp9517/datasets",
+  "weights_dir": "weights",
+  "runs_dir": "runs",
+  "uuid": "399085748a2d39286060b6a8b3d5f207e66545b3c6bade593d13cabaff6e41fa",
+  "sync": true,
+  "api_key": "",
+  "openai_api_key": "",
+  "clearml": true,
+  "comet": true,
+  "dvc": true,
+  "mlflow": true,
+  "raytune": true,
+  "tensorboard": false,
+  "wandb": false,
+  "vscode_msg": true,
+  "openvino_msg": true
+}

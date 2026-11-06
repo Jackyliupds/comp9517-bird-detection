@@ -1,0 +1,98 @@
+{
+  "baseline_svm": {
+    "ap50": 0.0290231590082706,
+    "operating": {
+      "precision": 0.1154562383612663,
+      "recall": 0.04084321475625823,
+      "f1": 0.06034063260340632,
+      "tp": 62,
+      "fp": 475,
+      "fn": 1456,
+      "n_gt": 1518
+    },
+    "count_mae": 5.520833333333333,
+    "test_images": 240,
+    "inference_seconds": 1214.8462825829629,
+    "seconds_per_image": 5.061859510762345,
+    "density_breakdown": {
+      "0": {
+        "images": 27,
+        "birds": 0,
+        "ap50": null,
+        "false_detections_at_operating_threshold": 60
+      },
+      "1-5": {
+        "images": 135,
+        "birds": 319,
+        "ap50": 0.030945866430895464,
+        "false_detections_at_operating_threshold": null
+      },
+      "6-20": {
+        "images": 63,
+        "birds": 691,
+        "ap50": 0.04889965828507051,
+        "false_detections_at_operating_threshold": null
+      },
+      "21-50": {
+        "images": 13,
+        "birds": 386,
+        "ap50": 0.054554556404389866,
+        "false_detections_at_operating_threshold": null
+      },
+      "51+": {
+        "images": 2,
+        "birds": 122,
+        "ap50": 0.08944473329090401,
+        "false_detections_at_operating_threshold": null
+      }
+    }
+  },
+  "pso_svm": {
+    "ap50": 0.03480415336933718,
+    "operating": {
+      "precision": 0.09307135470527404,
+      "recall": 0.05928853754940711,
+      "f1": 0.07243460764587525,
+      "tp": 90,
+      "fp": 877,
+      "fn": 1428,
+      "n_gt": 1518
+    },
+    "count_mae": 5.479166666666667,
+    "test_images": 240,
+    "inference_seconds": 1435.059840042144,
+    "seconds_per_image": 5.9794160001756005,
+    "density_breakdown": {
+      "0": {
+        "images": 27,
+        "birds": 0,
+        "ap50": null,
+        "false_detections_at_operating_threshold": 98
+      },
+      "1-5": {
+        "images": 135,
+        "birds": 319,
+        "ap50": 0.03132559852456271,
+        "false_detections_at_operating_threshold": null
+      },
+      "6-20": {
+        "images": 63,
+        "birds": 691,
+        "ap50": 0.04400151974439916,
+        "false_detections_at_operating_threshold": null
+      },
+      "21-50": {
+        "images": 13,
+        "birds": 386,
+        "ap50": 0.0549272624961846,
+        "false_detections_at_operating_threshold": null
+      },
+      "51+": {
+        "images": 2,
+        "birds": 122,
+        "ap50": 0.04430883578148479,
+        "false_detections_at_operating_threshold": null
+      }
+    }
+  }
+}

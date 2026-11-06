@@ -1,0 +1,235 @@
+{
+  "profile": "full",
+  "data_summary": [
+    {
+      "split": "train",
+      "images": 1369,
+      "birds": 8663,
+      "negative_images": 154
+    },
+    {
+      "split": "val",
+      "images": 291,
+      "birds": 1843,
+      "negative_images": 33
+    },
+    {
+      "split": "test",
+      "images": 240,
+      "birds": 1518,
+      "negative_images": 27
+    }
+  ],
+  "config": {
+    "train_images": null,
+    "val_search_images": 24,
+    "val_cal_images": 64,
+    "pos_cap": 3000,
+    "neg_cap": 3000,
+    "search_per_class": 1000,
+    "sizes": [
+      16,
+      24,
+      36,
+      54,
+      81,
+      122,
+      183,
+      275
+    ],
+    "ratios": [
+      0.5,
+      1.0,
+      2.0
+    ],
+    "stride": 0.5,
+    "particles": 8,
+    "iterations": 8,
+    "hard_images": 32,
+    "hard_per_image": 16,
+    "pca_dim": 64,
+    "seed": 9517,
+    "profile": "full",
+    "pos_per_image": 20,
+    "neg_per_image": 24,
+    "min_box_side": 3,
+    "negative_iou": 0.1,
+    "negative_overlap": 0.05,
+    "pso_inertia": 0.729,
+    "pso_cognitive": 1.49445,
+    "pso_social": 1.49445,
+    "log_bounds": [
+      [
+        -2.0,
+        3.0
+      ],
+      [
+        -3.0,
+        2.0
+      ]
+    ],
+    "nms_search": 0.4,
+    "nms_grid": [
+      0.3,
+      0.5,
+      0.7
+    ],
+    "pre_nms_topk": 1000,
+    "max_detections": 300,
+    "score_batch": 2048,
+    "eval_iou": 0.5,
+    "ap_points": 101,
+    "hog_patch": 32
+  },
+  "retained_patches": {
+    "positive": 3000,
+    "negative": 3544
+  },
+  "selected_image_counts": {
+    "train": 1369,
+    "search": 24,
+    "calibration": 64
+  },
+  "settings": {
+    "baseline_svm": {
+      "C": 1.0,
+      "gamma": 0.015625,
+      "nms": 0.5,
+      "operating_threshold": 1.4011202916159289
+    },
+    "pso_svm": {
+      "C": 4.703684154200433,
+      "gamma": 0.02582413065809145,
+      "nms": 0.7,
+      "operating_threshold": 0.9974829857822984
+    }
+  },
+  "calibration_results": {
+    "baseline_svm": {
+      "ap50": 0.09786141400702317,
+      "operating": {
+        "precision": 0.19014084507042253,
+        "recall": 0.17088607594936708,
+        "f1": 0.18,
+        "tp": 54,
+        "fp": 230,
+        "fn": 262,
+        "n_gt": 316
+      },
+      "count_mae": 3.78125
+    },
+    "pso_svm": {
+      "ap50": 0.06850753018292158,
+      "operating": {
+        "precision": 0.14606741573033707,
+        "recall": 0.16455696202531644,
+        "f1": 0.15476190476190474,
+        "tp": 52,
+        "fp": 304,
+        "fn": 264,
+        "n_gt": 316
+      },
+      "count_mae": 4.46875
+    }
+  },
+  "timing_seconds": {},
+  "final_test_executed": true,
+  "final_results": {
+    "baseline_svm": {
+      "ap50": 0.0290231590082706,
+      "operating": {
+        "precision": 0.1154562383612663,
+        "recall": 0.04084321475625823,
+        "f1": 0.06034063260340632,
+        "tp": 62,
+        "fp": 475,
+        "fn": 1456,
+        "n_gt": 1518
+      },
+      "count_mae": 5.520833333333333,
+      "test_images": 240,
+      "inference_seconds": 1214.8462825829629,
+      "seconds_per_image": 5.061859510762345,
+      "density_breakdown": {
+        "0": {
+          "images": 27,
+          "birds": 0,
+          "ap50": null,
+          "false_detections_at_operating_threshold": 60
+        },
+        "1-5": {
+          "images": 135,
+          "birds": 319,
+          "ap50": 0.030945866430895464,
+          "false_detections_at_operating_threshold": null
+        },
+        "6-20": {
+          "images": 63,
+          "birds": 691,
+          "ap50": 0.04889965828507051,
+          "false_detections_at_operating_threshold": null
+        },
+        "21-50": {
+          "images": 13,
+          "birds": 386,
+          "ap50": 0.054554556404389866,
+          "false_detections_at_operating_threshold": null
+        },
+        "51+": {
+          "images": 2,
+          "birds": 122,
+          "ap50": 0.08944473329090401,
+          "false_detections_at_operating_threshold": null
+        }
+      }
+    },
+    "pso_svm": {
+      "ap50": 0.03480415336933718,
+      "operating": {
+        "precision": 0.09307135470527404,
+        "recall": 0.05928853754940711,
+        "f1": 0.07243460764587525,
+        "tp": 90,
+        "fp": 877,
+        "fn": 1428,
+        "n_gt": 1518
+      },
+      "count_mae": 5.479166666666667,
+      "test_images": 240,
+      "inference_seconds": 1435.059840042144,
+      "seconds_per_image": 5.9794160001756005,
+      "density_breakdown": {
+        "0": {
+          "images": 27,
+          "birds": 0,
+          "ap50": null,
+          "false_detections_at_operating_threshold": 98
+        },
+        "1-5": {
+          "images": 135,
+          "birds": 319,
+          "ap50": 0.03132559852456271,
+          "false_detections_at_operating_threshold": null
+        },
+        "6-20": {
+          "images": 63,
+          "birds": 691,
+          "ap50": 0.04400151974439916,
+          "false_detections_at_operating_threshold": null
+        },
+        "21-50": {
+          "images": 13,
+          "birds": 386,
+          "ap50": 0.0549272624961846,
+          "false_detections_at_operating_threshold": null
+        },
+        "51+": {
+          "images": 2,
+          "birds": 122,
+          "ap50": 0.04430883578148479,
+          "false_detections_at_operating_threshold": null
+        }
+      }
+    }
+  }
+}

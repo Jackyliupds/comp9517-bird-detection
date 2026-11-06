@@ -1,0 +1,19 @@
+{
+  "size": {
+    "source": "Training GT normalized box-area tertiles",
+    "q1": 0.003762167178999999,
+    "q2": 0.017022023607333327,
+    "small": "area <= q1",
+    "medium": "q1 < area <= q2",
+    "large": "area > q2"
+  },
+  "density": {
+    "source": "Positive training-image count higher quantiles",
+    "q50": 4,
+    "q90": 16,
+    "empty": "0",
+    "low": "1-4",
+    "medium": "5-16",
+    "high": ">16"
+  }
+}

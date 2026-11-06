@@ -1,0 +1,310 @@
+{
+  "plan_key": "ac2f70303cb204ce",
+  "latency": [
+    {
+      "method": "baseline_svm",
+      "status": "measured",
+      "images": 48,
+      "repeats": 3,
+      "samples": 144,
+      "mean_ms": 4068.675139506944,
+      "median_ms": 3847.2326875,
+      "p95_ms": 5242.0803375,
+      "std_ms": 687.07717482767,
+      "sequential_images_per_second": 0.24578025173107906
+    },
+    {
+      "method": "pso_svm",
+      "status": "measured",
+      "images": 48,
+      "repeats": 3,
+      "samples": 144,
+      "mean_ms": 4724.709928847222,
+      "median_ms": 4470.7733960000005,
+      "p95_ms": 6868.719524949996,
+      "std_ms": 748.0701964338741,
+      "sequential_images_per_second": 0.21165320518290298
+    },
+    {
+      "method": "yolo_full",
+      "status": "measured",
+      "images": 48,
+      "repeats": 3,
+      "samples": 144,
+      "mean_ms": 19.636072055555555,
+      "median_ms": 19.1047915,
+      "p95_ms": 22.691668749999998,
+      "std_ms": 3.356072307895036,
+      "sequential_images_per_second": 50.92668213738165
+    },
+    {
+      "method": "yolo_fusion",
+      "status": "pending_original_inference_code",
+      "images": 48,
+      "repeats": 3,
+      "samples": 0,
+      "mean_ms": null,
+      "median_ms": null,
+      "p95_ms": null,
+      "std_ms": null,
+      "sequential_images_per_second": null
+    }
+  ],
+  "per_pass": [
+    {
+      "repeat": 1,
+      "method": "baseline_svm",
+      "images": 48,
+      "mean_ms": 4249.1744679583335,
+      "median_ms": 3926.9930005,
+      "p95_ms": 5277.065875,
+      "total_detection_seconds": 203.960374462
+    },
+    {
+      "repeat": 1,
+      "method": "pso_svm",
+      "images": 48,
+      "mean_ms": 4698.763085083334,
+      "median_ms": 4481.5170415,
+      "p95_ms": 6063.477685199999,
+      "total_detection_seconds": 225.540628084
+    },
+    {
+      "repeat": 1,
+      "method": "yolo_full",
+      "images": 48,
+      "mean_ms": 19.65259725,
+      "median_ms": 19.699333,
+      "p95_ms": 20.77954595,
+      "total_detection_seconds": 0.9433246679999999
+    },
+    {
+      "repeat": 2,
+      "method": "baseline_svm",
+      "images": 48,
+      "mean_ms": 3854.4341685625004,
+      "median_ms": 3815.3684375,
+      "p95_ms": 4089.5660124,
+      "total_detection_seconds": 185.012840091
+    },
+    {
+      "repeat": 2,
+      "method": "pso_svm",
+      "images": 48,
+      "mean_ms": 4636.1228151875,
+      "median_ms": 4412.8204375000005,
+      "p95_ms": 5569.9220482499995,
+      "total_detection_seconds": 222.533895129
+    },
+    {
+      "repeat": 2,
+      "method": "yolo_full",
+      "images": 48,
+      "mean_ms": 19.817092000000002,
+      "median_ms": 18.191917,
+      "p95_ms": 23.7283751,
+      "total_detection_seconds": 0.951220416
+    },
+    {
+      "repeat": 3,
+      "method": "baseline_svm",
+      "images": 48,
+      "mean_ms": 4102.416781999999,
+      "median_ms": 3822.0473745,
+      "p95_ms": 5466.60991895,
+      "total_detection_seconds": 196.916005536
+    },
+    {
+      "repeat": 3,
+      "method": "pso_svm",
+      "images": 48,
+      "mean_ms": 4839.243886270833,
+      "median_ms": 4475.760458,
+      "p95_ms": 7044.56114595,
+      "total_detection_seconds": 232.283706541
+    },
+    {
+      "repeat": 3,
+      "method": "yolo_full",
+      "images": 48,
+      "mean_ms": 19.438526916666667,
+      "median_ms": 18.4068125,
+      "p95_ms": 22.64939375,
+      "total_detection_seconds": 0.9330492920000001
+    }
+  ],
+  "accuracy_cost": [
+    {
+      "method": "baseline_svm",
+      "accuracy_cohort": "203 validation images / 1436 GT",
+      "ap50": 0.048122753931174884,
+      "recall": 0.06824512534818941,
+      "fp_per_image": 2.2364532019704435,
+      "timing_cohort": "Fixed count-stratified 48 clean validation images",
+      "timing_status": "measured",
+      "mean_ms": 4068.675139506944,
+      "median_ms": 3847.2326875,
+      "p95_ms": 5242.0803375
+    },
+    {
+      "method": "pso_svm",
+      "accuracy_cohort": "203 validation images / 1436 GT",
+      "ap50": 0.03702140793084383,
+      "recall": 0.06476323119777158,
+      "fp_per_image": 3.9310344827586206,
+      "timing_cohort": "Fixed count-stratified 48 clean validation images",
+      "timing_status": "measured",
+      "mean_ms": 4724.709928847222,
+      "median_ms": 4470.7733960000005,
+      "p95_ms": 6868.719524949996
+    },
+    {
+      "method": "yolo_full",
+      "accuracy_cohort": "203 validation images / 1436 GT",
+      "ap50": 0.8482214742762948,
+      "recall": 0.7771587743732591,
+      "fp_per_image": 0.8226600985221675,
+      "timing_cohort": "Fixed count-stratified 48 clean validation images",
+      "timing_status": "measured",
+      "mean_ms": 19.636072055555555,
+      "median_ms": 19.1047915,
+      "p95_ms": 22.691668749999998
+    },
+    {
+      "method": "yolo_fusion",
+      "accuracy_cohort": "203 validation images / 1436 GT",
+      "ap50": 0.8674820485683166,
+      "recall": 0.8064066852367688,
+      "fp_per_image": 0.9655172413793104,
+      "timing_cohort": "Fixed count-stratified 48 clean validation images",
+      "timing_status": "pending_original_inference_code",
+      "mean_ms": null,
+      "median_ms": null,
+      "p95_ms": null
+    }
+  ],
+  "pso_vs_baseline_mean_increase_percent": 16.124039566839897,
+  "completed_methods": [
+    "baseline_svm",
+    "pso_svm",
+    "yolo_full"
+  ],
+  "pending_methods": {
+    "yolo_fusion": "Original runnable slicing/fusion inference code has not been supplied."
+  },
+  "accuracy_gates": [
+    {
+      "method": "baseline_svm",
+      "images": 48,
+      "ap50": 0.04674974344867528,
+      "tp": 22,
+      "fp": 106,
+      "fn": 564,
+      "reproduces_c": true
+    },
+    {
+      "method": "pso_svm",
+      "images": 48,
+      "ap50": 0.0423585045946475,
+      "tp": 32,
+      "fp": 190,
+      "fn": 554,
+      "reproduces_c": true
+    },
+    {
+      "method": "yolo_full",
+      "images": 48,
+      "ap50": 0.8144226056291243,
+      "tp": 424,
+      "fp": 64,
+      "fn": 162,
+      "reproduces_c": true
+    },
+    {
+      "method": "baseline_svm",
+      "images": 48,
+      "ap50": 0.04674974344867528,
+      "tp": 22,
+      "fp": 106,
+      "fn": 564,
+      "reproduces_c": true
+    },
+    {
+      "method": "pso_svm",
+      "images": 48,
+      "ap50": 0.0423585045946475,
+      "tp": 32,
+      "fp": 190,
+      "fn": 554,
+      "reproduces_c": true
+    },
+    {
+      "method": "yolo_full",
+      "images": 48,
+      "ap50": 0.8144226056291243,
+      "tp": 424,
+      "fp": 64,
+      "fn": 162,
+      "reproduces_c": true
+    },
+    {
+      "method": "baseline_svm",
+      "images": 48,
+      "ap50": 0.04674974344867528,
+      "tp": 22,
+      "fp": 106,
+      "fn": 564,
+      "reproduces_c": true
+    },
+    {
+      "method": "pso_svm",
+      "images": 48,
+      "ap50": 0.0423585045946475,
+      "tp": 32,
+      "fp": 190,
+      "fn": 554,
+      "reproduces_c": true
+    },
+    {
+      "method": "yolo_full",
+      "images": 48,
+      "ap50": 0.8144226056291243,
+      "tp": 424,
+      "fp": 64,
+      "fn": 162,
+      "reproduces_c": true
+    }
+  ],
+  "original_c_hashes_unchanged": true,
+  "limitations": [
+    "48-image count-stratified sample; not a population estimate for all 291 validation images.",
+    "Repeated measurements on one host/session; no claim of independent sampling, confidence intervals or universal real-time performance.",
+    "Warm filesystem cache; includes file read/decode calls, not guaranteed cold-disk latency.",
+    "Native detector postprocessing is preserved, followed by cap 300 and frozen thresholds; YOLO native max_det is 1000.",
+    "Thread budgets are fixed and recorded; algorithms have different internal parallelism.",
+    "A measured preloaded RGB at native max_det=1000; its 18.54 ms is not this F protocol.",
+    "Fusion cannot be timed without the original runnable implementation.",
+    "BLAS limit 1 is requested through threadpoolctl; Apple Accelerate is not exposed as a controllable BLAS pool here, so its actual worker count is unverified."
+  ],
+  "retraining_performed": false,
+  "threshold_tuning_performed": false,
+  "test_image_or_label_files_opened": false,
+  "thread_control_audit": {
+    "requested_blas_threads": 1,
+    "blas_pools_visible": [],
+    "blas_limit_verified": false,
+    "torch_threads": 4,
+    "opencv_threads": 1,
+    "numpy_blas_configuration": {
+      "name": "accelerate",
+      "found": true,
+      "version": "unknown",
+      "detection method": "system",
+      "include directory": "unknown",
+      "lib directory": "unknown",
+      "openblas configuration": "unknown",
+      "pc file directory": "unknown"
+    },
+    "note": "The frozen environment blas_threads field records the requested target, not a verified Apple Accelerate worker count. No BLAS pool is exposed by threadpoolctl on this host; actual Accelerate parallelism is unverified. All methods use the same runtime."
+  }
+}

@@ -1,0 +1,5 @@
+segment,first_saved_epoch,last_saved_epoch,saved_epochs,first_cumulative_seconds,terminal_cumulative_seconds
+1,1,53,53,214.876,10144.8
+2,54,87,34,277.668,8417.95
+3,88,94,7,189.148,1244.16
+4,95,100,6,188.679,1050.03

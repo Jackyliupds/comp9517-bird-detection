@@ -1,0 +1,26 @@
+[
+  {
+    "method": "baseline_svm",
+    "source": "Delivered historical test export, not fresh local SVM inference",
+    "historical_model_hash": "b9858523cf468b5b38bf41ffed0c444f",
+    "source_run_summary_matches": true,
+    "legacy_ap50": 0.0290231590082706,
+    "expected_legacy_ap50": 0.0290231590082706,
+    "legacy_tp": 62,
+    "legacy_fp": 475,
+    "legacy_fn": 1456,
+    "passed": true
+  },
+  {
+    "method": "pso_svm",
+    "source": "Delivered historical test export, not fresh local SVM inference",
+    "historical_model_hash": "b9858523cf468b5b38bf41ffed0c444f",
+    "source_run_summary_matches": true,
+    "legacy_ap50": 0.03480415336933718,
+    "expected_legacy_ap50": 0.03480415336933718,
+    "legacy_tp": 90,
+    "legacy_fp": 877,
+    "legacy_fn": 1428,
+    "passed": true
+  }
+]

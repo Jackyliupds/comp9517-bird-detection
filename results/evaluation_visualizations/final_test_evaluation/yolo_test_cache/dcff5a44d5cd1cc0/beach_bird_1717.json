@@ -1,0 +1,19 @@
+{
+  "protocol_key": "dcff5a44d5cd1cc0",
+  "image_id": "beach_bird_1717.jpg",
+  "image_sha256": "a925653321aeb04a0c0135c7450dcb03b780b9b5e8ba7e5691f33f71078bdc53",
+  "retained_predictions": [
+    {
+      "box": [
+        302.8680419921875,
+        375.66900634765625,
+        510.6705322265625,
+        512.0
+      ],
+      "score": 0.004265088587999344
+    }
+  ],
+  "operating_count": 0,
+  "elapsed_ns": 18384875,
+  "measured_at": "2026-11-04T03:37:59.845682+00:00"
+}

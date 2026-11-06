@@ -1,0 +1,163 @@
+[
+  {
+    "case": "classical_success",
+    "title": "Best classical-detector example",
+    "image_id": "beach_bird_1569.jpg",
+    "selection_rule": "GT >= 3; highest max(SVM F1, PSO-SVM F1), then most classical TP, then fewest classical FP; exclude earlier cases; final tie: image ID",
+    "selection_pool": "203 validation images excluding SVM search/calibration source groups",
+    "comparison_eligible": true,
+    "eligible_candidates": 65,
+    "gt_count": 6,
+    "density_group": "medium",
+    "small_gt": 0,
+    "fusion_new_gt": [
+      1
+    ],
+    "fusion_lost_gt": [],
+    "fusion_tp_change": 1,
+    "fusion_fp_change": 0,
+    "focus_gt": 1,
+    "figure": "case_classical_success_beach_bird_1569.png"
+  },
+  {
+    "case": "small_target_gain",
+    "title": "Small-target recovery with fusion",
+    "image_id": "beach_bird_1373.jpg",
+    "selection_rule": "Positive fusion-minus-full small-TP gain; largest gain, then largest total TP gain, then smallest FP increase; exclude earlier cases; final tie: image ID",
+    "selection_pool": "203 validation images excluding SVM search/calibration source groups",
+    "comparison_eligible": true,
+    "eligible_candidates": 15,
+    "gt_count": 53,
+    "density_group": "high",
+    "small_gt": 50,
+    "fusion_new_gt": [
+      16,
+      24,
+      28,
+      34,
+      36,
+      41,
+      42,
+      43,
+      49,
+      50
+    ],
+    "fusion_lost_gt": [
+      15,
+      19
+    ],
+    "fusion_tp_change": 8,
+    "fusion_fp_change": -3,
+    "focus_gt": 42,
+    "figure": "case_small_target_gain_beach_bird_1373.png",
+    "roi_xyxy": [
+      328.233984,
+      30.062079999999995,
+      440.233984,
+      142.06207999999998
+    ],
+    "zoom_figure": "case_small_target_gain_beach_bird_1373_zoom.png"
+  },
+  {
+    "case": "dense_scene_gain",
+    "title": "High-count scene: gains and remaining misses",
+    "image_id": "beach_bird_1604.jpg",
+    "selection_rule": "GT > 16 and positive fusion-minus-full TP gain; largest gain, then smallest FP increase, then most GT; exclude earlier cases; final tie: image ID",
+    "selection_pool": "203 validation images excluding SVM search/calibration source groups",
+    "comparison_eligible": true,
+    "eligible_candidates": 10,
+    "gt_count": 47,
+    "density_group": "high",
+    "small_gt": 47,
+    "fusion_new_gt": [
+      1,
+      7,
+      11,
+      25,
+      28,
+      35,
+      37,
+      38,
+      41
+    ],
+    "fusion_lost_gt": [
+      6
+    ],
+    "fusion_tp_change": 8,
+    "fusion_fp_change": 0,
+    "focus_gt": 1,
+    "figure": "case_dense_scene_gain_beach_bird_1604.png",
+    "roi_xyxy": [
+      0,
+      207.349248,
+      112.0,
+      319.349248
+    ],
+    "zoom_figure": "case_dense_scene_gain_beach_bird_1604_zoom.png"
+  },
+  {
+    "case": "fusion_regression",
+    "title": "Fusion regression: lost correct detections",
+    "image_id": "beach_bird_1497.jpg",
+    "selection_rule": "1 <= GT <= 20 for a readable sparse/moderate counterexample; full-image TP > fusion TP; largest net TP loss, then most full-only matched GT, then largest FP increase; exclude earlier cases; final tie: image ID",
+    "selection_pool": "203 validation images excluding SVM search/calibration source groups",
+    "comparison_eligible": true,
+    "eligible_candidates": 9,
+    "gt_count": 4,
+    "density_group": "low",
+    "small_gt": 0,
+    "fusion_new_gt": [],
+    "fusion_lost_gt": [
+      0,
+      1,
+      2
+    ],
+    "fusion_tp_change": -3,
+    "fusion_fp_change": 3,
+    "focus_gt": 0,
+    "figure": "case_fusion_regression_beach_bird_1497.png",
+    "roi_xyxy": [
+      242.107392,
+      202.359808,
+      354.107392,
+      314.359808
+    ],
+    "zoom_figure": "case_fusion_regression_beach_bird_1497_zoom.png"
+  },
+  {
+    "case": "empty_gt_false_detections",
+    "title": "Empty supplied annotation: false detections",
+    "image_id": "beach_bird_1474.jpg",
+    "selection_rule": "GT=0 and at least one selected detection; most combined SVM FP, then most combined YOLO FP; exclude earlier cases; final tie: image ID",
+    "selection_pool": "203 validation images excluding SVM search/calibration source groups",
+    "comparison_eligible": true,
+    "eligible_candidates": 19,
+    "gt_count": 0,
+    "density_group": "empty",
+    "small_gt": 0,
+    "fusion_new_gt": [],
+    "fusion_lost_gt": [],
+    "fusion_tp_change": 0,
+    "fusion_fp_change": 1,
+    "focus_gt": null,
+    "figure": "case_empty_gt_false_detections_beach_bird_1474.png"
+  },
+  {
+    "case": "annotation_audit",
+    "title": "Previously flagged annotation anomaly",
+    "image_id": "beach_bird_1435.jpg",
+    "selection_rule": "Fixed previously flagged empty-label image; no new performance-based selection",
+    "selection_pool": "Separate annotation audit (outside the 203-image comparison cohort)",
+    "comparison_eligible": false,
+    "eligible_candidates": 1,
+    "gt_count": 0,
+    "density_group": "empty",
+    "small_gt": 0,
+    "fusion_new_gt": [],
+    "fusion_lost_gt": [],
+    "fusion_tp_change": 0,
+    "fusion_fp_change": 1,
+    "focus_gt": null,
+    "figure": "case_annotation_audit_beach_bird_1435.png"
+  }
+]

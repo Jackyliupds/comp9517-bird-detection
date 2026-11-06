@@ -1,0 +1,22 @@
+{
+  "created_at": "2026-09-11T15:23:04",
+  "images": {
+    "train": 1369,
+    "val": 291,
+    "test": 240
+  },
+  "positive_images": {
+    "train": 1215,
+    "val": 258,
+    "test": 213
+  },
+  "negative_images": {
+    "train": 154,
+    "val": 33,
+    "test": 27
+  },
+  "objects_per_class": {
+    "bird": 12024
+  },
+  "split_policy": "source-group-aware density stratification"
+}

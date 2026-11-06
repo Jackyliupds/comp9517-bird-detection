@@ -1,0 +1,3 @@
+method,images,total_seconds,seconds_per_image,repeats,scope
+baseline_svm,240,1214.8462825829629,5.061859510762345,1,Historical complete detection including image reading; original hardware not supplied; not comparable to local A/F
+pso_svm,240,1435.059840042144,5.9794160001756005,1,Historical complete detection including image reading; original hardware not supplied; not comparable to local A/F

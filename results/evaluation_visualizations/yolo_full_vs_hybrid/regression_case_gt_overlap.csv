@@ -1,0 +1,9 @@
+method,image_id,gt_index,matched,best_kept_prediction_iou
+full,beach_bird_1497.jpg,0,1,0.6669796198026344
+full,beach_bird_1497.jpg,1,1,0.5181020901509794
+full,beach_bird_1497.jpg,2,1,0.510292426691919
+full,beach_bird_1497.jpg,3,0,0.3741909524386578
+hybrid,beach_bird_1497.jpg,0,0,0.4875478039913111
+hybrid,beach_bird_1497.jpg,1,0,0.4316816587063899
+hybrid,beach_bird_1497.jpg,2,0,0.4569519207859767
+hybrid,beach_bird_1497.jpg,3,0,0.3046339179177533

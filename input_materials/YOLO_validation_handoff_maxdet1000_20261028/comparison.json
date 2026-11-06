@@ -1,0 +1,10 @@
+{
+  "old_predictions": 24306,
+  "new_predictions": 26038,
+  "old_images_at_300": 14,
+  "new_images_at_1000": 0,
+  "max_predictions_per_image": 749,
+  "high_confidence_predictions_identical": true,
+  "old_high_confidence_count": 2126,
+  "new_high_confidence_count": 2126
+}

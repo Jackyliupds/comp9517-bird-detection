@@ -1,0 +1,18 @@
+[
+  {
+    "method": "yolo_full",
+    "ap50": 0.8593943946916567,
+    "tp": 1582,
+    "fp": 544,
+    "fn": 261,
+    "passed": true
+  },
+  {
+    "method": "yolo_fusion",
+    "ap50": 0.8675871768437358,
+    "tp": 1645,
+    "fp": 660,
+    "fn": 198,
+    "passed": true
+  }
+]

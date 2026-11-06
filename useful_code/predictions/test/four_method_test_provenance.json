@@ -1,0 +1,126 @@
+{
+  "frozen_protocol": {
+    "version": 2,
+    "manifest_sha256": "40170f6f2af48e8e75bc928ffcee254596080c47e5e00bbf08cd02e7cd91f830",
+    "model_sha256": {
+      "svm": "ee694fd4af0fc2607492dbb38f1d942b077861d8afb51123d3bad6738b563b99",
+      "yolo": "880d2545016010bf058665aaaadb395799028835dd1980dc60797b4edd1d9e5e"
+    },
+    "thresholds": {
+      "baseline_svm": 1.4011201857632518,
+      "pso_svm": 0.9974829759840524,
+      "yolo_full": 0.4081404209136963,
+      "yolo_fusion": 0.47134944796562195
+    },
+    "groups": {
+      "size": {
+        "q1": 0.003762167178999999,
+        "q2": 0.017022023607333327,
+        "source": "Training GT normalized-area tertiles"
+      },
+      "density": {
+        "q50": 4,
+        "q90": 16,
+        "source": "Training positive-image count quantiles"
+      }
+    },
+    "max_det": 300,
+    "iou": 0.5,
+    "ap_points": 101,
+    "calibration": [
+      "beach_bird_1472.jpg",
+      "beach_bird_1611.jpg",
+      "beach_bird_1457.jpg",
+      "beach_bird_1458.jpg",
+      "beach_bird_1459.jpg",
+      "beach_bird_1577.jpg",
+      "beach_bird_1578.jpg",
+      "beach_bird_1579.jpg",
+      "beach_bird_1528.jpg",
+      "beach_bird_1544.jpg",
+      "beach_bird_1523.jpg",
+      "beach_bird_1491.jpg",
+      "beach_bird_1492.jpg",
+      "beach_bird_1493.jpg",
+      "beach_bird_1494.jpg",
+      "beach_bird_1632.jpg",
+      "beach_bird_1406.jpg",
+      "beach_bird_1407.jpg",
+      "beach_bird_1408.jpg",
+      "beach_bird_1504.jpg",
+      "beach_bird_1620.jpg",
+      "beach_bird_1508.jpg",
+      "beach_bird_1470.jpg",
+      "beach_bird_1483.jpg",
+      "beach_bird_1466.jpg",
+      "beach_bird_1574.jpg",
+      "beach_bird_1575.jpg",
+      "beach_bird_1576.jpg",
+      "beach_bird_1643.jpg",
+      "beach_bird_1529.jpg",
+      "beach_bird_1460.jpg",
+      "beach_bird_1461.jpg",
+      "beach_bird_1398.jpg",
+      "beach_bird_1618.jpg",
+      "beach_bird_1646.jpg",
+      "beach_bird_1375.jpg",
+      "beach_bird_1376.jpg",
+      "beach_bird_1477.jpg",
+      "beach_bird_1478.jpg",
+      "beach_bird_1479.jpg",
+      "beach_bird_1434.jpg",
+      "beach_bird_1435.jpg",
+      "beach_bird_1436.jpg",
+      "beach_bird_1437.jpg",
+      "beach_bird_1438.jpg",
+      "beach_bird_1439.jpg",
+      "beach_bird_1515.jpg",
+      "beach_bird_1516.jpg",
+      "beach_bird_1607.jpg",
+      "beach_bird_1608.jpg",
+      "beach_bird_1609.jpg",
+      "beach_bird_1374.jpg",
+      "beach_bird_1475.jpg",
+      "beach_bird_1476.jpg",
+      "beach_bird_1410.jpg",
+      "beach_bird_1644.jpg",
+      "beach_bird_1645.jpg",
+      "beach_bird_1565.jpg",
+      "beach_bird_1566.jpg",
+      "beach_bird_1567.jpg",
+      "beach_bird_1449.jpg",
+      "beach_bird_1450.jpg",
+      "beach_bird_1451.jpg",
+      "beach_bird_1486.jpg"
+    ],
+    "svm_settings": {
+      "baseline_svm": {
+        "C": 1.0,
+        "gamma": 0.015625,
+        "nms": 0.5,
+        "operating_threshold": 1.4011202916159289
+      },
+      "pso_svm": {
+        "C": 4.703684154200433,
+        "gamma": 0.02582413065809145,
+        "nms": 0.7,
+        "operating_threshold": 0.9974829857822984
+      }
+    },
+    "note": "Frozen on validation before testing. Historical SVM test results already existed; no test-driven tuning."
+  },
+  "input_source": "verified archived common exports where available",
+  "model_file_checks": {
+    "svm": "file_hash_checked",
+    "yolo": "file_hash_checked"
+  },
+  "prediction_sources": {
+    "baseline_svm": "Saved raw predictions; metrics recomputed",
+    "pso_svm": "Saved raw predictions; metrics recomputed",
+    "yolo_full": "Saved raw predictions; metrics recomputed",
+    "yolo_fusion": "Model inference or matching per-image checkpoint"
+  },
+  "labels_sha256": "b1019ab37b96b7a730f22f1b917ab8e1465046c25e32ce5018439beabc2e682d",
+  "fusion_status": "completed",
+  "threshold_selection_performed": false
+}

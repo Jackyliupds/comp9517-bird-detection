@@ -1,0 +1,243 @@
+# COMP9517: Source and Reproduction Package
+
+Start with `yolo_inference_timing.ipynb`. The default workflow **rescores packaged historical predictions** and generates new numeric tables and figures. After preparing the external dataset, it can run without trained model files and without the project's old results directory. Fresh inference, timing, blur, and training are separate explicit actions.
+
+All code, notebook prose, and package documentation are in English. No trained models, input images, result images, HTML reports, or runtime caches are included.
+
+## Package Contents
+
+```text
+useful_code/
+  yolo_inference_timing.ipynb   # Validation, cases, timing, training costs, final test
+  svm_training.ipynb           # SVM/PSO training; disabled by default
+  common.py                   # Portable paths and artifact I/O
+  detectors.py                # Shared HOG, proposals, transformations, scoring, NMS, detectors
+  evaluation.py               # Common matching, AP, threshold selection, grouping
+  experiments.py              # Experiment orchestration and historical time audit
+  analysis.py                 # Comparison, cases, localization, FROC, blur plots
+  adaptive_fusion.py          # Exploratory prediction-only density gate and validation comparison
+  adaptive_followup.py        # Fixed-rule stability bootstrap and blur diagnostics
+  svm_training.py             # Sampling, hard negatives, scaling/PCA, SVM, PSO
+  train_pretrained.py         # Explicit YOLO11n fine-tuning
+  requirements.txt
+  configs/
+    model_identity.json       # Declared hashes of models behind saved predictions
+    svm/                      # Frozen settings and selected-image IDs
+    yolo/                     # Historical training args and environment lock
+    fusion/                   # Historical fusion export metadata
+  evidence/
+    source_manifest.csv       # Original and packaged file hashes
+    svm/                      # PSO trials, run summary, missing-timer confirmation
+    yolo/                     # Training CSV, four raw logs, supplied time summary
+    timing/                   # Recorded 48-image, three-pass benchmark and runtime audit
+    timing_4method/            # New four-method benchmark, raw samples and accuracy checks
+    fusion/                   # Original source identity and reproduction audit
+    robustness/               # Recorded blur metrics, subset and experiment summary
+    adaptive_fusion/          # Recorded gate-selection results and separate matched latency
+    adaptive_followup/        # Conditional calibration bootstrap and fixed-rule blur evidence
+  predictions/
+    validation/               # Four methods, original-image boxes and scores
+    test/                     # Four methods; separate provenance for new fusion inference
+    adaptive_validation/      # Same-version full/fusion branches for exploratory gate rescoring
+    adaptive_blur/            # Verified full/fusion branches at four Gaussian-blur levels
+  README.md
+```
+
+Historical paths inside copied metadata/logs are provenance text, never paths the program opens. Original files are preserved byte-for-byte except prediction artifact manifests, which contain only the packaged subset of their original rows. Numerical prediction CSVs are not result images. Models and images remain external.
+
+## 1. Environment
+
+Verified environment: Python 3.14.2, macOS ARM64. Install the dependencies in a virtual environment and select that environment as the notebook kernel:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+The current versions are recorded in requirements.txt. Other environments have not been validated. The supplied historical SVM models were trained with Python 3.12.14/scikit-learn 1.6.1; loading them in the verified environment produces captured compatibility warnings, but scores and metrics passed reproduction checks. The default rescoring workflow does not load joblib or YOLO weights.
+
+## 2. External Dataset
+
+Download the assignment's **Beach Bird Detection Dataset v1.0** from [the specified Kaggle dataset](https://www.kaggle.com/datasets/liugalhigh/beach-bird). Keep its official splits and annotations unchanged. Extract it so the dataset root contains:
+
+```text
+Beach Bird Detection Dataset v1.0/
+  dataset_manifest.csv
+  images/train/     # 1369 JPEGs
+  images/val/       # 291 JPEGs
+  images/test/      # 240 JPEGs
+  labels/train/
+  labels/val/
+  labels/test/
+```
+
+By default, place this dataset at `../input_materials/Beach Bird Detection Dataset v1.0` relative to useful_code. Alternatively set its exact location in the first notebook code cell:
+
+```python
+config = Config(dataset='/absolute/path/to/Beach Bird Detection Dataset v1.0')
+```
+
+This is the only external experiment input required for default historical rescoring. Images are still used for identity checks, image dimensions and case figures. Data and annotation hashes must match the saved exports; use the exact dataset release used in the assignment.
+
+Outputs default to `../outputs_clean`, outside useful_code. Override with `Config(output=...)` or `COMP9517_OUTPUTS`. `COMP9517_INPUTS` changes the external input root. None of the current code reads the old project results directory.
+
+## 3. Default Run: Historical Prediction Rescoring
+
+Open `yolo_inference_timing.ipynb` from the package directory or its parent and run cells in order. Defaults:
+
+| Switch | Default | Action |
+|---|---|---|
+| `FRESH_VALIDATION` | False | Read packaged predictions and recompute validation metrics |
+| `RUN_FIGURES` | True | Generate PNG/SVG figures outside the package |
+| `RUN_CASES` | True | Run paired cases, localization diagnostics and FROC |
+| `RUN_TIMING` | False | Display recorded latency; do not start a new benchmark |
+| `RUN_BLUR` | False | Do not run new blur inference; historical numbers are in evidence/robustness |
+| `RUN_FINAL_TEST` | False | Final test rescoring requires explicit activation |
+| `FRESH_TEST` | False | When final testing is enabled, prefer packaged raw test predictions |
+
+Enable `RUN_FINAL_TEST=True` to reproduce all four test metric rows, with validation settings frozen first. No test thresholds are selected. Fusion test predictions were generated locally using the supplied original algorithm and the original frozen validation threshold. Their separate provenance is included alongside the archived three-method protocol.
+
+In predictions/test, frozen_test_protocol.json preserves the earlier three-method record, including its then-missing fusion status. Read fusion_provenance.json and four_method_test_provenance.json for the newly completed fusion row; the old snapshot is not rewritten as though it had already contained these results.
+
+Common scoring uses IoU >= 0.5, one-to-one matching, 101-point AP50, and at most 300 postprocessed boxes per image. Maximum-F1 thresholds are selected on the same 64 calibration images; AP uses the entire retained ranking. Validation outputs include all 291 images and 203 outside SVM search/calibration source groups. Size boundaries come from training labels. These are development results; YOLO checkpoint selection used validation. Historical SVM test predictions already existed, so the project does not claim a newly untouched test set.
+
+The program checks prediction-file hashes, dataset identity, image/annotation hashes, and frozen settings. If model files are available it also verifies their actual hashes. Without model files, model identities are **declared by the saved export**, not independently rechecked; this is explicitly recorded under `model_file_checks`. Rescoring is not fresh inference and cannot measure inference time or recover boxes removed before export.
+
+New outputs include `validation`, `cases`, `advanced`, `training_evidence`, `training_costs.csv`, and `frozen_protocol.json`; optional stages add `test`, `timing`, or `robustness`. Packaged inputs are not overwritten.
+
+### Inline Figures
+
+With `RUN_FIGURES=True`, the notebook displays saved PNG figures directly below the corresponding workflow cells:
+
+- C: validation overview plus a standalone small/medium/large target-size recall chart with percentage labels and GT counts, using the 203-image comparison cohort.
+- D/E: classical success, small-target gain and fusion regression examples, followed by localization and FROC diagnostics. Other case figures remain available in the output directory.
+- F: fresh timing when enabled, otherwise the explicitly labelled recorded benchmark.
+- G: the test overview and standalone target-size recall chart for all 240 test images. When `RUN_FINAL_TEST=False`, existing test outputs are previewed with saved-result labels; the size chart can be redrawn from saved size_metrics.csv. A fresh output directory needs `RUN_FINAL_TEST=True` to generate the test metrics.
+- G also displays an English table of fusion-minus-full-image TP/FP changes by scene density, including totals, and writes test/fusion_density_changes.csv. It uses current test tables or explicitly labelled saved density_metrics.csv. The descriptive comparison does not establish a validated adaptive fusion policy.
+- Optional blur: robustness curves and input examples after `RUN_BLUR=True` completes. The default does not run new blur inference.
+- H: exploratory density-gated fusion, a three-method validation table, routing plot and recorded matched timing. Defaults use packaged branch predictions; fresh inference/timing require explicit switches.
+- I: conditional calibration group-bootstrap frequencies, nearby-cutoff sensitivity, and fixed-rule blur comparison. Defaults use packaged blur predictions. No primary rule or confidence threshold is retuned.
+
+Figure display does not change detector settings, scoring or experiment switches. PNG/SVG files are still saved under `Config.output`. Clear the notebook's saved cell outputs before submission to exclude embedded result images; keep the display code so figures appear when the notebook is run.
+
+## 4. Training and Fresh Inference
+
+### SVM / PSO-SVM
+
+Use `svm_training.ipynb`. Set `PROFILE='full'` and explicitly set `TRAIN_SVM=True` to train the full preset. The default quick preset only checks the pipeline and does not replace the historical full models. Training reads train/validation only and writes a timestamped directory under outputs_clean/svm_training containing:
+
+- models_LOCAL_ONLY.joblib
+- frozen_settings.json and selected_images.json
+- pso_trials.csv and timing_seconds.json
+
+Do not use the quick preset with the full evaluation protocol, which expects 24 search and 64 calibration images. Full training and inference can take substantial time. New timings are new measurements, not recovered historical durations.
+
+### YOLO11n
+
+`python train_pretrained.py` checks the training configuration. `python train_pretrained.py --train` explicitly starts CPU fine-tuning from COCO-pretrained YOLO11n; the initial weights may be downloaded. Optional arguments: `--inputs`, `--output`, `--weights`. To use a dataset at another location from a kernel:
+
+```python
+from train_pretrained import train
+trained_yolo = train(config)
+```
+
+Defaults: 100 epochs maximum, patience 20, batch 4, 512-pixel input, CPU, AdamW. Only training/validation data are staged into the output directory. `train()` returns the directory containing `weights/best.pt`. Record new hardware/runtime rather than expecting the historical duration.
+
+### Evaluate Newly Trained Models
+
+In the evaluation notebook, point to the generated model directories and choose a new output directory:
+
+```python
+config = Config(
+    dataset='/absolute/path/to/Beach Bird Detection Dataset v1.0',
+    svm_run='/absolute/path/to/new/full_timestamp',
+    yolo_handoff='/absolute/path/to/new/yolo_run/weights',
+    output=CODE.parent / 'outputs_clean' / 'new_models_run',
+)
+FRESH_VALIDATION = True
+RUN_FINAL_TEST = True
+FRESH_TEST = True
+```
+
+Set the flags in the notebook's existing switch cell. Full training regenerates the SVM configuration and selection IDs; these are read from svm_run. For new model identities, never reuse historical prediction archives. Fresh inference bypasses those archives and runs all four detectors. FusionDetector adapts the teammate's supplied batch_predict_v4.py, using the same YOLO weights as the full-image detector. New training or environment changes can yield different predictions; do not report new results as exact historical copies.
+
+For fresh inference with the original group models, prepare the trusted original joblib and best.pt externally at the default input locations or override svm_run/yolo_handoff. Trained models are deliberately excluded from the ZIP. Do not treat the class-specific best.pt as a generic COCO pretrained model.
+
+`RUN_TIMING=True` and `RUN_BLUR=True` require actual model files. Timing independently executes all four complete detectors on the same 48 clean images for three passes (576 measured calls), with no shared SVM features. Each of the 12 method/pass combinations must reproduce its accuracy reference. The original three methods use historical references. Fusion uses independent untimed current inference, with historical disagreement separately disclosed in fusion_reference_audit.json. The legacy blur stage uses two SVM methods and full-image YOLO; Workflow I separately covers fusion and the adaptive policy. New prediction exports may resume matching per-image checkpoints; timing never reuses cached predictions. To force new predictions, use an empty, newly named output directory. Warmups, model loading, metrics and file writes are outside the timing interval; reading/decoding and complete detection are inside. Torch requests four threads; OpenCV parallelism is disabled. BLAS requests one thread but actual Apple Accelerate workers are not verified.
+
+### Fusion Implementation and Reproduction
+
+The unchanged teammate source is archived locally at input_materials/original_inference_code/batch_predict_v4.py. The portable submission implementation is detectors.FusionDetector; it does not import or require that external source file. Its identity is recorded under evidence/fusion. Dependencies are already listed in requirements.txt: Ultralytics, Torch, torchvision, NumPy, OpenCV and Pillow.
+
+Fusion runs a full-image pass and 256-pixel tiles with 128-pixel overlap (50%). Predictions touching internal tile edges within two pixels are removed; original-image edges are exempt. Restored tile boxes and full-image boxes are merged using torchvision NMS at IoU 0.5. Native pass NMS uses IoU 0.7, confidence floor 0.001, input size 512, CPU and a 1000-box native limit. The common 300-box cap is applied after fusion. There is no additional training.
+
+Nine selected images reproduce the supplied source locally. The historical fusion export is not exactly reproduced: the fixed 48-image sample gives AP50 85.8657% historically and 85.6811% currently; TP/FP/FN change from 453/64/133 to 454/65/132 at the unchanged threshold 0.47134944796562195. Candidate counts also differ. The historical export records Ultralytics 8.4.191, while this environment uses 8.4.190; the cause has not been isolated. Original validation predictions remain unchanged. The new test prediction is explicitly identified as current inference; thresholds were not adjusted after seeing test results.
+
+To detect a new image from a kernel:
+
+```python
+from detectors import FusionDetector
+fusion = FusionDetector(config.weights, config.output / 'runtime')
+predictions = fusion.predict_file('/absolute/path/to/image.jpg')
+```
+
+The original grid requires both image dimensions to be at least 256 pixels. The assignment images are 512 by 512. The frozen validation threshold may be applied to the returned score values for operating-point output; keep the full retained ranking for AP.
+
+## 5. Historical Evidence and Limitations
+
+Evidence is not presented as a fresh run on the reviewer's machine. `evidence/source_manifest.csv` records its provenance and original/package hashes.
+
+- **PSO:** 64 candidate evaluations total 2519.5440668330994 seconds, including candidate fitting, cached validation-feature scoring, NMS and AP. Validation-feature preparation and final fitting are excluded.
+- **SVM historical training stages:** confirmed not recorded. Six later unmeasured estimates and their totals are excluded. No retraining can recover the historical timings.
+- **YOLO:** four saved epoch segments total **20856.94 s (05:47:36.94)**, including routine validation. Three repeated training passes show approximately **127 + 46.3 + 163 = 336.3 s**. The expanded subtotal is **21193.24 s (05:53:13.24)**. These are alternative scopes and must not be added together. Expanded accounting excludes visible partial validation (4.3 s at the third interruption), incomplete/unlogged work, setup/finalization and idle/sleep time. Exact full wall time remains blank. The original source README's time conversion was incorrect; the audit records the correction.
+- Raw logs identify AMD Ryzen 7 H 255, CPU-only Torch 2.14.1 and Python 3.13.12. Four threads were requested, not independently measured as actual workers.
+- **Fusion:** runnable full-image plus slicing inference and four-method final test predictions are provided. Current and historical validation differences are documented above. The new four-method timing record is under evidence/timing_4method; evidence/timing preserves the earlier three-method run. Fusion/adaptive blur is evaluated separately in Workflow I with the frozen Workflow H thresholds. Shared YOLO weights imply no extra training, not zero inference cost.
+
+The training cost table always audits the packaged **historical** evidence. Timings of newly trained models stay in their new training output directories and must be reported separately.
+
+### Exploratory Density-Gated Fusion (Workflow H)
+
+The routing signal is the number of full-image YOLO detections at the original frozen full-image threshold. Ground-truth counts/density are never inputs to the runnable selector. The fixed count-cutoff candidates are 0, 4, 8, 12, 16, 24, 32 and 301. Calibration AP50 selects the rule on the existing 64 calibration images; ties prefer fewer fusion calls and then a larger cutoff. Endpoints represent always-on fusion and full-image-only output. Per-method operating thresholds are selected on the same calibration images for all three methods in this separate experiment.
+
+The selected cutoff is 16 detections at score >= 0.4081404209136963. On 203 development comparison images, 20 images use fusion. Current-version full-image, always-on fusion and gated AP50 are 84.8221%, 86.7522% and 88.2360%. This experiment recalibrates the current always-fusion operating threshold to 0.464081346988678; it does not replace the original four-method threshold 0.47134944796562195. Both branch exports are regenerated in the same local environment, avoiding mixed historical/current fusion predictions.
+
+The hypothesis was motivated by previously observed test density results. The comparison images exclude gate-calibration source groups, but the underlying YOLO checkpoint used validation during training. This is exploratory development evidence, not an independent adaptive test. No adaptive test images/labels are accessed and original four-method test outputs are preserved.
+
+`FRESH_ADAPTIVE_VALIDATION=False` verifies and rescores predictions/adaptive_validation, using the external dataset but requiring no models. Set it True with actual models and a new output directory to regenerate branches. `RUN_ADAPTIVE_TIMING=False` displays evidence/adaptive_fusion/timing. True runs a separate three-method, 48-image, three-pass benchmark with nine accuracy checks. Its cohort and run differ from the 203-image accuracy comparison and the original four-method timing experiment.
+
+The runnable `DensityGatedDetector` first executes full-image YOLO, then invokes the unchanged FusionDetector only when the prediction count reaches the cutoff. Routed images repeat the full pass inside FusionDetector; this extra work is included in the measured latency. Sharing that pass would require a separate implementation/verification step and is not assumed in the timing results. A lower average latency does not guarantee lower tail latency.
+
+```python
+from adaptive_fusion import DensityGatedDetector
+detector = DensityGatedDetector(config.weights, config.output / 'runtime',
+                                cutoff=16, score_threshold=0.4081404209136963)
+predictions = detector.predict_file('/absolute/path/to/image.jpg')
+# For the current recorded rule, the adaptive operating threshold is 0.4081404209136963.
+```
+
+The rule, candidates, per-image routes, common evaluation tables and figures are written under outputs_clean/adaptive_fusion. For a changed model or experimental plan, use a new output directory; existing frozen rules are not silently overwritten.
+
+### Stability and Blur Follow-up (Workflow I)
+
+The primary cutoff remains 16. The nearby 12/16/24 sensitivity uses the fixed adaptive confidence threshold on the existing 203-image development comparison, without selecting a replacement. Separately, 200 calibration source-group bootstrap samples (seed 20261107) repeat the original cutoff-selection objective. Matching is computed per image; repeated sampled images repeat their matched records and GT totals as independent image replicas. Frequencies are conditional on the existing calibration data, not probabilities that a cutoff is globally optimal or independent generalization evidence.
+
+The bootstrap selects 16 in 102/200 samples, 24 in 59/200, and full-image-only in 39/200. On the 203-image comparison, cutoff 12 gives 88.3761% AP50, the frozen primary cutoff 16 gives 88.2360%, and cutoff 24 gives 87.2886%. These sensitivity values do not change the primary rule.
+
+The blur study fixes the same 48-image subset, weights, count cutoff and all Workflow H confidence thresholds at Gaussian sigma 0/1/2/3. It measures full-image, always-fusion and adaptive performance, small-target Recall and routing changes. A diagnostic applies clean-input routing decisions to the SAME blurred branch predictions at the SAME adaptive confidence threshold. This isolates the effect of routing changes conditional on those predictions. Clean routing is unavailable from a blurred-only input, is not a deployment policy and is not guaranteed to improve AP.
+
+`FRESH_ADAPTIVE_BLUR=False` verifies and rescores eight packaged branch CSVs under predictions/adaptive_blur; models are not required. True requires the original YOLO weights and performs or resumes 48 x 4 x 2 branch predictions. Three clean-input accuracy checks must reproduce Workflow H. Results and figures are saved under outputs_clean/adaptive_followup/stability and outputs_clean/adaptive_followup/blur. The primary rule, original four-method protocol and test predictions remain unchanged.
+
+## 6. Submission and Verification
+
+Submit this entire useful_code directory as the source ZIP. It includes necessary numerical inputs and provenance, but excludes trained models and all input/result images. Do not add external input_materials, the old results directory, or outputs_clean. Clear notebook outputs before packaging. Submit the formal report and video separately.
+
+The package plus the external dataset supports eight historical validation rows, four test rows, the six cases, localization/FROC, historical training-cost accounting and the exploratory adaptive/follow-up experiments without the old results directory or model files. Missing model files are explicitly disclosed. The newly supplied fusion source was checked against the portable implementation before final testing. Complete detector timing is a separate explicit action requiring models. No full retraining was performed for these follow-ups.
+
+## Code and Method Sources
+
+SVM/PSO training adapts the teammate-supplied COMP9517_PSO_SVM_Bilingual(1).ipynb; YOLO parameters retain the teammate's train_pretrained.py settings. FusionDetector adapts the teammate-supplied batch_predict_v4.py with its grid, edge filtering, coordinate restoration and NMS preserved; shared decoding and the common cap are added by this package. Shared evaluation, wrappers and analyses were refactored from this project's existing code. HOG follows the supplied notebook's implementation rather than directly invoking OpenCV HOGDescriptor. The supplied original training/inference sources remain archived locally; they are not runtime dependencies of this package.
+
+- Ultralytics YOLO11 and training APIs: https://docs.ultralytics.com/models/yolo11/
+- scikit-learn SVC: https://scikit-learn.org/stable/modules/generated/sklearn.svm.SVC.html
+- scikit-learn PCA: https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html
+- Dalal and Triggs, Histograms of Oriented Gradients for Human Detection, CVPR 2005.
+- Kennedy and Eberhart, Particle Swarm Optimization, ICNN 1995.
