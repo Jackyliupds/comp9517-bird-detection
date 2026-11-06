@@ -1,14 +1,14 @@
 # COMP9517: Source and Reproduction Package
 
-Start with `yolo_inference_timing.ipynb`. The default workflow **rescores packaged historical predictions** and generates new numeric tables and figures. After preparing the external dataset, it can run without trained model files and without the project's old results directory. Fresh inference, timing, blur, and training are separate explicit actions.
+Start with `bird_detection_experiments.ipynb`. The default workflow **rescores packaged historical predictions** and generates new numeric tables and figures. After preparing the external dataset, it can run without trained model files and without the project's old results directory. Fresh inference, timing, blur, and training are separate explicit actions.
 
-All code, notebook prose, and package documentation are in English. No trained models, input images, result images, HTML reports, or runtime caches are included.
+All code, notebook prose, and package documentation are in English. No trained models, input images, standalone result images, HTML reports, or runtime caches are included. The GitHub notebook retains saved inline figures for convenient review; clear its cell outputs before preparing the source-only assignment ZIP.
 
 ## Package Contents
 
 ```text
 useful_code/
-  yolo_inference_timing.ipynb   # Validation, cases, timing, training costs, final test
+  bird_detection_experiments.ipynb   # Validation, cases, timing, training costs, final test
   svm_training.ipynb           # SVM/PSO training; disabled by default
   common.py                   # Portable paths and artifact I/O
   detectors.py                # Shared HOG, proposals, transformations, scoring, NMS, detectors
@@ -82,7 +82,7 @@ Outputs default to `../outputs_clean`, outside useful_code. Override with `Confi
 
 ## 3. Default Run: Historical Prediction Rescoring
 
-Open `yolo_inference_timing.ipynb` from the package directory or its parent and run cells in order. Defaults:
+Open `bird_detection_experiments.ipynb` from the package directory or its parent and run cells in order. Defaults:
 
 | Switch | Default | Action |
 |---|---|---|

@@ -4,7 +4,7 @@ Private project archive for the comparison of HOG-SVM, PSO-SVM, full-image YOLO1
 
 ## Folders
 
-- **useful_code/**: current source, notebooks, configuration, numerical predictions, and experiment evidence. Start with [the reproduction instructions](useful_code/README.md) and [the main notebook](useful_code/yolo_inference_timing.ipynb).
+- **useful_code/**: current source, notebooks, configuration, numerical predictions, and experiment evidence. Start with [the reproduction instructions](useful_code/README.md) and [the main notebook](useful_code/bird_detection_experiments.ipynb).
 - **input_materials/**: the dataset, trained models, original teammate code, configurations, logs, and handoff materials used by the current code.
 - **results/**: historical predictions, metrics, plots, and other archived experiment outputs. The current code does not read this directory.
 
