@@ -1,0 +1,32 @@
+{
+  "sequential_notebook_cells_passed": 12,
+  "fresh_output_directory": true,
+  "validation_rows": 8,
+  "test_rows": 4,
+  "model_file_checks": {
+    "svm": "not_supplied; saved_export_identity_only",
+    "yolo": "not_supplied; saved_export_identity_only"
+  },
+  "static_modules_parsed": 11,
+  "manifest_files_verified": 117,
+  "source_files_unchanged": true,
+  "new_inference_or_training_performed": false,
+  "new_trainer_selection_preflight": [
+    {
+      "profile": "quick",
+      "search": 8,
+      "calibration": 8,
+      "comparison": 275,
+      "fits_current_fixed_evaluator": false
+    },
+    {
+      "profile": "full",
+      "search": 24,
+      "calibration": 64,
+      "comparison": 203,
+      "fits_current_fixed_evaluator": true
+    }
+  ],
+  "nms_attribution_reproduced": true,
+  "strong_blur_cases_reproduced": 3
+}

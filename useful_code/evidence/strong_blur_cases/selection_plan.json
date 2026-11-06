@@ -1,0 +1,22 @@
+{
+  "sigmas": [
+    0.0,
+    3.0
+  ],
+  "split": "val",
+  "image_count": 48,
+  "matching_iou": 0.5,
+  "max_det": 300,
+  "thresholds": "Frozen Workflow H thresholds, unchanged from Workflow I",
+  "source": "Verified Workflow I numerical branch predictions; no new inference",
+  "selection": [
+    "Small-target collapse: largest full-image small-TP loss, then total TP loss, then image ID",
+    "Routing off with TP benefit: positive clean-route TP gain, largest gain then least extra FP; exclude prior case",
+    "Routing off with AP harm: negative clean-route minus adaptive AP, largest AP loss then FP increase; exclude prior cases"
+  ],
+  "routing_counterfactual": "Same blurred branch predictions and adaptive output threshold; change only the routing decision",
+  "zoom": "Fixed 160-pixel ROI centered on the densest cluster of lost full-image targets (all GT if none lost); shared across conditions/methods",
+  "interpretation": "Selected extremes for explanation, not prevalence estimates or independent confirmation",
+  "test_evaluation": false,
+  "parameter_selection": false
+}

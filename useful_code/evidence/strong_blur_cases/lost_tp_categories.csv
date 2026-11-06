@@ -1,0 +1,17 @@
+method,category,lost_tp,lost_small_tp,total_lost_tp,total_gained_tp
+yolo_full,no_retained_overlap,4,4,242,9
+yolo_full,retained_localization_gap,68,60,242,9
+yolo_full,qualifying_box_below_threshold,170,87,242,9
+yolo_full,matching_competition,0,0,242,9
+yolo_fusion,no_retained_overlap,6,6,288,6
+yolo_fusion,retained_localization_gap,112,96,288,6
+yolo_fusion,qualifying_box_below_threshold,169,79,288,6
+yolo_fusion,matching_competition,1,0,288,6
+yolo_adaptive,no_retained_overlap,10,10,284,6
+yolo_adaptive,retained_localization_gap,93,84,284,6
+yolo_adaptive,qualifying_box_below_threshold,180,101,284,6
+yolo_adaptive,matching_competition,1,0,284,6
+clean_route,no_retained_overlap,10,10,281,7
+clean_route,retained_localization_gap,115,102,281,7
+clean_route,qualifying_box_below_threshold,155,82,281,7
+clean_route,matching_competition,1,0,281,7

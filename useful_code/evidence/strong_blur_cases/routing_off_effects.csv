@@ -1,0 +1,9 @@
+image_id,clean_count,blur_count,delta_tp,delta_fp,delta_ap50_pp,adaptive_tp,clean_route_tp,adaptive_fp,clean_route_fp
+beach_bird_1370.jpg,28,5,0,1,-12.886456322190314,5,5,0,1
+beach_bird_1373.jpg,42,9,1,1,-3.882799657127298,6,7,3,4
+beach_bird_1390.jpg,16,14,3,-2,13.01557893137355,9,12,5,3
+beach_bird_1441.jpg,24,7,0,1,-9.263636668841585,4,4,3,4
+beach_bird_1554.jpg,27,5,0,0,-6.6744429662570495,3,3,2,2
+beach_bird_1599.jpg,36,9,0,5,-12.728741065732518,8,8,1,6
+beach_bird_1604.jpg,17,0,0,1,-7.518351436464601,0,0,0,1
+beach_bird_1659.jpg,26,7,0,1,-11.104456168084726,6,6,1,2

@@ -17,6 +17,8 @@ useful_code/
   analysis.py                 # Comparison, cases, localization, FROC, blur plots
   adaptive_fusion.py          # Exploratory prediction-only density gate and validation comparison
   adaptive_followup.py        # Fixed-rule stability bootstrap and blur diagnostics
+  nms_attribution.py          # Image 1497: verified candidate-to-suppressor tracing
+  strong_blur_cases.py        # Fixed sigma-3 failure cases: score, localization and routing
   svm_training.py             # Sampling, hard negatives, scaling/PCA, SVM, PSO
   train_pretrained.py         # Explicit YOLO11n fine-tuning
   requirements.txt
@@ -35,6 +37,8 @@ useful_code/
     robustness/               # Recorded blur metrics, subset and experiment summary
     adaptive_fusion/          # Recorded gate-selection results and separate matched latency
     adaptive_followup/        # Conditional calibration bootstrap and fixed-rule blur evidence
+    nms_attribution_1497/      # Recorded native candidates and exact merge-NMS diagnosis
+    strong_blur_cases/        # Selected strong-blur cases, ranked rules and numerical diagnosis
   predictions/
     validation/               # Four methods, original-image boxes and scores
     test/                     # Four methods; separate provenance for new fusion inference
@@ -226,11 +230,35 @@ The blur study fixes the same 48-image subset, weights, count cutoff and all Wor
 
 `FRESH_ADAPTIVE_BLUR=False` verifies and rescores eight packaged branch CSVs under predictions/adaptive_blur; models are not required. True requires the original YOLO weights and performs or resumes 48 x 4 x 2 branch predictions. Three clean-input accuracy checks must reproduce Workflow H. Results and figures are saved under outputs_clean/adaptive_followup/stability and outputs_clean/adaptive_followup/blur. The primary rule, original four-method protocol and test predictions remain unchanged.
 
+### Exact Merge-NMS Attribution for Image 1497 (Workflow J)
+
+`FRESH_NMS_1497=False` replays the numerical native-pass trace in evidence/nms_attribution_1497 and requires the external dataset but no models. True records a new run of this single validation image using the original YOLO weights. There are ten recorded full/tile calls, ten independent untouched-fusion reference calls, and one standalone full-image reference call, plus one synthetic warmup. The production detector is unchanged. Default replay reconstructs edge filtering, float32 merge NMS, native/common caps, and frozen-threshold scoring; its predictions must exactly equal the captured production reference. Greedy suppression indices must exactly agree with torchvision, including score ties. Four synthetic cases check localization-versus-confidence, suppression chains, IoU equality and ties.
+
+The image has four GT boxes. Native passes produce 15 full-image and 248 tile candidates; edge filtering removes 193 tile candidates. Merge NMS reduces the remaining 70 boxes to 26. Neither the native 1000-box cap nor the common 300-box cap removes any box. Each of the three original full-image TPs is suppressed by a higher-scoring tile box with GT IoU below 0.5. The fourth GT has no native candidate with GT IoU at least 0.5, even before edge filtering. Replaying only full-image candidates with the same merge threshold preserves 3 TP / 1 FP / 1 FN. Disabling only merge NMS on the fixed combined candidates recovers 3 TP but raises FP to 10; production fusion has 0 TP / 4 FP / 4 FN. Exchanging the two frozen confidence thresholds does not change those counts.
+
+The tables list actual baseline TP candidate IDs and their first kept suppressors, with scores, pair IoU and GT IoU. Low-score boxes with better GT IoU are not substituted for the actual lost TPs. Files under outputs_clean/nms_attribution_1497 include candidate_fates.csv, suppression_pairs.csv, gt_attribution.csv, counterfactual_metrics.csv, native_trace.json, summary.json, and two PNG/SVG figures displayed inline in the notebook.
+
+This is post-hoc causal evidence for a specific merge-NMS mechanism in the current 1497 rerun, not a population-wide explanation or a validated new merging strategy. Native per-pass NMS and raw network proposals are outside the trace. Full-image predictions exactly reproduce the historical export. Historical and current fusion have the same operating counts, but their prediction coordinates/scores and low-score candidate lists are not exact copies. The unrecorded historical intermediate decisions cannot be recovered from final boxes alone. NMS removal is a diagnostic intervention; its extra false positives do not support deploying it unchanged.
+
+### Strong-Blur Failure Cases (Workflow K)
+
+This lightweight, model-free analysis verifies and reuses the Workflow I sigma-0 and sigma-3 branch CSVs. It reproduces all eight endpoint rows for full-image, always-fusion, adaptive and clean-routing diagnostic output on the same 48 development images (586 GT, 296 small). Thresholds and the cutoff of 16 remain fixed. Four retained-output categories describe clean TPs lost under blur: no retained overlap >=0.1, best retained IoU from 0.1 to below 0.5, a box with IoU >=0.5 but score below threshold, and matching competition. Per-target losses, new matches, per-image counts and aggregate totals must reconcile. These categories do not establish losses before native NMS, internal feature mechanisms, or specific suppression decisions.
+
+For full-image YOLO, 242 clean TPs are lost: 170 have a qualifying retained box below the operating threshold, 68 have a localization gap, and four have no retained overlap >=0.1. Nine new blurred-input matches give 424 - 242 + 9 = 191 TP. Lost matches are not the same quantity as the net TP drop. AP uses all retained scores, so this observation is not evidence that simply lowering the output threshold fixes the AP loss.
+
+Three distinct cases are selected numerically, with full rankings exported: largest small-TP loss (1373), positive TP benefit from restoring clean routing among switched-off images (1390), and largest AP harm from that intervention (1370), excluding prior selections. In 1373, full-image small TP falls from 34 to 4 and gate count from 42 to 9. In 1390, the routing-only diagnostic improves sigma-3 TP/FP from 9/5 to 12/3. In 1370, TP stays at 5, FP increases from 0 to 1, and single-image AP decreases by 12.89 percentage points. The intervention uses the SAME blurred predictions and adaptive threshold, changing only the branch decision. It is not deployable from a blurred-only image.
+
+Always-fusion retains its frozen threshold 0.464081, whereas adaptive/clean-route output uses 0.408140. When the adaptive policy selects fusion, different TP/FP counts from always-fusion can therefore reflect the operating threshold. Every case panel states its threshold. The routing-only diagnostic keeps that threshold identical in both arms.
+
+Across all 48 images, restoring clean routing adds four TP and eight FP but reduces pooled AP by 2.45 percentage points. Per-image AP differences do not sum to that pooled change. Thus, some route changes lose useful fusion output, while forced fusion is harmful elsewhere; the overall blur failure cannot be attributed solely to the gate switching fusion off. No blur-aware selector, new threshold or merging strategy is validated by these post-hoc cases.
+
+The notebook displays the failure overview and three case figures. Full images and shared 160-pixel ROIs for all four outputs at both conditions are exported as PNG/SVG under outputs_clean/strong_blur_cases. Panel metrics refer to the whole image, including in zoom figures. Numerical files include endpoint_metrics.csv, per_image_metrics.csv, per_gt_changes.csv, lost_tp_categories.csv, routing_off_effects.csv, case_rankings.csv, selected_case_metrics.csv, selected_case_loss_categories.csv, selected_cases.json, selection_plan.json and summary.json. Compact numerical evidence is packaged under evidence/strong_blur_cases. Original predictions and formal results are unchanged; no inference, retraining, test evaluation or parameter search occurs.
+
 ## 6. Submission and Verification
 
 Submit this entire useful_code directory as the source ZIP. It includes necessary numerical inputs and provenance, but excludes trained models and all input/result images. Do not add external input_materials, the old results directory, or outputs_clean. Clear notebook outputs before packaging. Submit the formal report and video separately.
 
-The package plus the external dataset supports eight historical validation rows, four test rows, the six cases, localization/FROC, historical training-cost accounting and the exploratory adaptive/follow-up experiments without the old results directory or model files. Missing model files are explicitly disclosed. The newly supplied fusion source was checked against the portable implementation before final testing. Complete detector timing is a separate explicit action requiring models. No full retraining was performed for these follow-ups.
+The package plus the external dataset supports eight historical validation rows, four test rows, the six original cases, localization/FROC, historical training-cost accounting, the exploratory adaptive/follow-up experiments, the recorded 1497 NMS trace and the three strong-blur cases without the old results directory or model files. Missing model files are explicitly disclosed. The newly supplied fusion source was checked against the portable implementation before final testing. Complete detector timing is a separate explicit action requiring models. No full retraining was performed for these follow-ups.
 
 ## Code and Method Sources
 

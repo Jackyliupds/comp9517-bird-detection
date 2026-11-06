@@ -1,0 +1,98 @@
+[
+  {
+    "case": "small_target_collapse",
+    "image_id": "beach_bird_1373.jpg",
+    "gt_count": 53,
+    "small_gt": 50,
+    "clean_full_tp": 37,
+    "blur_full_tp": 6,
+    "clean_full_small_tp": 34,
+    "blur_full_small_tp": 4,
+    "clean_count": 42,
+    "blur_count": 9,
+    "route_turned_off": true,
+    "route_effect": {
+      "image_id": "beach_bird_1373.jpg",
+      "clean_count": 42,
+      "blur_count": 9,
+      "delta_tp": 1,
+      "delta_fp": 1,
+      "delta_ap50_pp": -3.882799657127298,
+      "adaptive_tp": 6,
+      "clean_route_tp": 7,
+      "adaptive_fp": 3,
+      "clean_route_fp": 4
+    },
+    "roi": [
+      121,
+      9,
+      281,
+      169
+    ],
+    "eligible_candidates": 12
+  },
+  {
+    "case": "routing_off_tp_benefit",
+    "image_id": "beach_bird_1390.jpg",
+    "gt_count": 14,
+    "small_gt": 6,
+    "clean_full_tp": 12,
+    "blur_full_tp": 9,
+    "clean_full_small_tp": 5,
+    "blur_full_small_tp": 4,
+    "clean_count": 16,
+    "blur_count": 14,
+    "route_turned_off": true,
+    "route_effect": {
+      "image_id": "beach_bird_1390.jpg",
+      "clean_count": 16,
+      "blur_count": 14,
+      "delta_tp": 3,
+      "delta_fp": -2,
+      "delta_ap50_pp": 13.01557893137355,
+      "adaptive_tp": 9,
+      "clean_route_tp": 12,
+      "adaptive_fp": 5,
+      "clean_route_fp": 3
+    },
+    "roi": [
+      117,
+      287,
+      277,
+      447
+    ],
+    "eligible_candidates": 2
+  },
+  {
+    "case": "routing_off_ap_harm",
+    "image_id": "beach_bird_1370.jpg",
+    "gt_count": 33,
+    "small_gt": 32,
+    "clean_full_tp": 23,
+    "blur_full_tp": 5,
+    "clean_full_small_tp": 23,
+    "blur_full_small_tp": 5,
+    "clean_count": 28,
+    "blur_count": 5,
+    "route_turned_off": true,
+    "route_effect": {
+      "image_id": "beach_bird_1370.jpg",
+      "clean_count": 28,
+      "blur_count": 5,
+      "delta_tp": 0,
+      "delta_fp": 1,
+      "delta_ap50_pp": -12.886456322190314,
+      "adaptive_tp": 5,
+      "clean_route_tp": 5,
+      "adaptive_fp": 0,
+      "clean_route_fp": 1
+    },
+    "roi": [
+      349,
+      245,
+      509,
+      405
+    ],
+    "eligible_candidates": 7
+  }
+]
