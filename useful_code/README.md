@@ -21,6 +21,7 @@ useful_code/
   strong_blur_cases.py        # Fixed sigma-3 failure cases: score, localization and routing
   svm_training.py             # Sampling, hard negatives, scaling/PCA, SVM, PSO
   train_pretrained.py         # Explicit YOLO11n fine-tuning
+  tests/                      # Synthetic engineering-contract regression checks
   requirements.txt
   configs/
     model_identity.json       # Declared hashes of models behind saved predictions
@@ -99,6 +100,8 @@ Open `bird_detection_experiments.ipynb` from the package directory or its parent
 | `FRESH_TEST` | False | When final testing is enabled, prefer packaged raw test predictions |
 
 Enable `RUN_FINAL_TEST=True` to reproduce all four test metric rows, with validation settings frozen first. No test thresholds are selected. Fusion test predictions were generated locally using the supplied original algorithm and the original frozen validation threshold. Their separate provenance is included alongside the archived three-method protocol.
+
+**Cache-only execution:** `fresh=False` never authorizes inference. Missing validation/test exports or their required metadata raise an error listing the missing files. Restore the verified archive or explicitly enable the corresponding fresh switch. Invalid hashes/identities also stop execution; they do not trigger replacement predictions. Final testing requires a complete four-method export.
 
 In predictions/test, frozen_test_protocol.json preserves the earlier three-method record, including its then-missing fusion status. Read fusion_provenance.json and four_method_test_provenance.json for the newly completed fusion row; the old snapshot is not rewritten as though it had already contained these results.
 
@@ -186,6 +189,10 @@ predictions = fusion.predict_file('/absolute/path/to/image.jpg')
 
 The original grid requires both image dimensions to be at least 256 pixels. The assignment images are 512 by 512. The frozen validation threshold may be applied to the returned score values for operating-point output; keep the full retained ranking for AP.
 
+Fusion settings are copied per instance and validated. `tile`, `overlap`, `edge_margin`, `imgsz`, `conf`, `tile_nms_iou`, `merge_nms_iou`, both native box limits and `use_full_image_pass` all control the executed pipeline. Optional overrides can be passed as `FusionDetector(..., fusion_settings={...})`. The common output cap is separately controlled by `predict_rgb(..., max_det=300)`. Changes to the experimental configuration require a new output directory and appropriate validation; the recorded results use the original defaults.
+
+`Config.check_inputs(require_models=True, methods=...)` checks dependencies for the selected methods. `generate_predictions(..., methods=('yolo_full',))` and YOLO-fusion-only exports require the dataset and YOLO checkpoint, without reading or hashing an SVM bundle/settings. SVM-only exports require the SVM bundle/settings, without requiring YOLO weights. Omitting `methods` keeps the original all-method checks. Cache metadata uses null identities for unselected models.
+
 ## 5. Historical Evidence and Limitations
 
 Evidence is not presented as a fresh run on the reviewer's machine. `evidence/source_manifest.csv` records its provenance and original/package hashes.
@@ -238,6 +245,8 @@ The image has four GT boxes. Native passes produce 15 full-image and 248 tile ca
 
 The tables list actual baseline TP candidate IDs and their first kept suppressors, with scores, pair IoU and GT IoU. Low-score boxes with better GT IoU are not substituted for the actual lost TPs. Files under outputs_clean/nms_attribution_1497 include candidate_fates.csv, suppression_pairs.csv, gt_attribution.csv, counterfactual_metrics.csv, native_trace.json, summary.json, and two PNG/SVG figures displayed inline in the notebook.
 
+Recorded and current detector-source hashes are reported separately during replay. Numerical trace integrity, data identities, frozen parameters and exact reconstructed output remain checked. A later source refactor is not represented as the producer of the original captured calls. The engineering regression record separately checks current default predictions against the pre-refactor implementation.
+
 This is post-hoc causal evidence for a specific merge-NMS mechanism in the current 1497 rerun, not a population-wide explanation or a validated new merging strategy. Native per-pass NMS and raw network proposals are outside the trace. Full-image predictions exactly reproduce the historical export. Historical and current fusion have the same operating counts, but their prediction coordinates/scores and low-score candidate lists are not exact copies. The unrecorded historical intermediate decisions cannot be recovered from final boxes alone. NMS removal is a diagnostic intervention; its extra false positives do not support deploying it unchanged.
 
 ### Strong-Blur Failure Cases (Workflow K)
@@ -253,6 +262,12 @@ Always-fusion retains its frozen threshold 0.464081, whereas adaptive/clean-rout
 Across all 48 images, restoring clean routing adds four TP and eight FP but reduces pooled AP by 2.45 percentage points. Per-image AP differences do not sum to that pooled change. Thus, some route changes lose useful fusion output, while forced fusion is harmful elsewhere; the overall blur failure cannot be attributed solely to the gate switching fusion off. No blur-aware selector, new threshold or merging strategy is validated by these post-hoc cases.
 
 The notebook displays the failure overview and three case figures. Full images and shared 160-pixel ROIs for all four outputs at both conditions are exported as PNG/SVG under outputs_clean/strong_blur_cases. Panel metrics refer to the whole image, including in zoom figures. Numerical files include endpoint_metrics.csv, per_image_metrics.csv, per_gt_changes.csv, lost_tp_categories.csv, routing_off_effects.csv, case_rankings.csv, selected_case_metrics.csv, selected_case_loss_categories.csv, selected_cases.json, selection_plan.json and summary.json. Compact numerical evidence is packaged under evidence/strong_blur_cases. Original predictions and formal results are unchanged; no inference, retraining, test evaluation or parameter search occurs.
+
+Workflow K verifies the archived branch files and their recorded producer identity. The current detector-source hash is separately disclosed rather than required to be byte-identical to the historical producer; replay uses saved predictions, not the current detector implementation.
+
+### Engineering Regression Checks
+
+Run `python -m unittest discover -s useful_code/tests` from the repository root after installing dependencies, or load the suite inside a notebook kernel. Synthetic native detections check all configurable fusion controls, geometry/edge filtering, merge NMS, per-instance isolation, cache-only failure paths and method-specific model requirements. They do not load actual models or images. The separate executed engineering notebook records exact pre/post-refactor prediction comparisons on the fixed 48-image subset and a real YOLO-only export without SVM dependencies. This is a correctness regression, not a new latency benchmark.
 
 ## 6. Submission and Verification
 

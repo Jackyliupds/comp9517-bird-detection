@@ -109,10 +109,23 @@ class Config:
             return supplied
         return self.yolo_handoff / 'results.csv'
 
-    def check_inputs(self, require_models=False):
-        required = [self.dataset / 'dataset_manifest.csv', self.svm_settings]
+    def check_inputs(self, require_models=False, methods=None):
+        """Check only selected detector inputs; omitted methods retain all-method checks."""
+        selected = ('baseline_svm', 'pso_svm', 'yolo_full', 'yolo_fusion') if methods is None else (
+            (methods,) if isinstance(methods, str) else tuple(methods))
+        known = {'baseline_svm', 'pso_svm', 'yolo_full', 'yolo_fusion'}
+        if not selected or len(set(selected)) != len(selected) or set(selected) - known:
+            raise ValueError(f'Select one or more distinct supported detector methods: {selected}')
+        needs_svm = any(m in ('baseline_svm', 'pso_svm') for m in selected)
+        needs_yolo = any(m in ('yolo_full', 'yolo_fusion') for m in selected)
+        required = [self.dataset / 'dataset_manifest.csv']
+        if needs_svm:
+            required.append(self.svm_settings)
         if require_models:
-            required += [self.svm_run / 'models_LOCAL_ONLY.joblib', self.weights]
+            if needs_svm:
+                required.append(self.svm_run / 'models_LOCAL_ONLY.joblib')
+            if needs_yolo:
+                required.append(self.weights)
         missing = [str(p) for p in required if not p.is_file()]
         if missing:
             raise FileNotFoundError('Prepare external inputs as described in README.md; set Config paths for: '

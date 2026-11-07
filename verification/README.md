@@ -2,7 +2,7 @@
 
 This folder preserves the completed local integration audit and its machine-readable checks. The 12 main-notebook code cells ran in order in a new kernel and a new output directory, using packaged predictions and the external assignment dataset. Trained-model locations were deliberately unavailable.
 
-The audit reproduced eight validation metric rows and four final-test rows, including figures and Workflows H-K. It checked 11 Python modules and 117 manifest entries, with the source package unchanged. Final testing was enabled for saved-prediction rescoring in this audit copy. No new training, model inference, or latency measurement was performed. Missing models were represented by explicitly declared export identities.
+The audit reproduced eight validation metric rows and four final-test rows, including figures and Workflows H-K. It checked 12 Python modules (including the test module) and 118 manifest entries, with the source package unchanged. Final testing was enabled for saved-prediction rescoring in this audit copy. No new training, model inference, or latency measurement was performed. Missing models were represented by explicitly declared export identities.
 
 - [Executed notebook](code_audit_latest.ipynb)
 - [Machine-readable checks](code_audit_checks.json)
@@ -12,3 +12,9 @@ The audit reproduced eight validation metric rows and four final-test rows, incl
 The quick SVM training preset is a smoke-test configuration and does not match the fixed formal evaluation cohort; the full preset matches its 24 search, 64 calibration and 203 comparison images. This preflight checked selection counts and did not retrain either model.
 
 The executed audit notebook retains original local paths as part of the record. For portable reruns, use [the main experiment notebook](../useful_code/bird_detection_experiments.ipynb) and follow [the reproduction instructions](../useful_code/README.md). This verification folder is separate from the source-only assignment submission package.
+
+## Engineering Regression
+
+[Executed checks](engineering_fixes_verification.ipynb) and [machine-readable results](engineering_checks.json) document three changes: fusion settings drive every calculation, cache-only validation/testing fail on missing artifacts, and exports check only the selected model dependencies. Eight synthetic contract tests pass. Real full-image and fusion predictions on 48 images exactly match the pre-refactor implementation, and a real YOLO-only export succeeds with no SVM files. Original prediction artifacts remain unchanged.
+
+These engineering checks include correctness inference, but no retraining or latency measurement. The main integrated audit remains a separate model-free rescoring run. J/K preserve the recorded producer hash and disclose the current source hash separately; their saved numerical evidence is not rewritten. The engineering notebook records the before/after development sequence; rerunning its baseline cell on a newer checkout does not recreate the old implementation.

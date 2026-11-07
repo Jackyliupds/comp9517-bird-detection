@@ -60,6 +60,7 @@ comp9517-bird-detection/
 │   ├── predictions/                    # Numerical detection exports
 │   ├── evidence/                       # Logs, benchmarks, and analysis records
 │   ├── requirements.txt                # Pinned dependencies
+│   ├── tests/                          # Synthetic engineering-contract checks
 │   └── PACKAGE_MANIFEST.csv            # Source-package sizes and SHA-256 hashes
 ├── input_materials/                    # Dataset, models, and original team handoffs
 ├── results/                            # Historical experiment archive
@@ -131,6 +132,8 @@ Open [bird_detection_experiments.ipynb](useful_code/bird_detection_experiments.i
 
 **Default execution verifies saved predictions, recomputes scores, and generates tables and figures.** Inference timing and training are explicit actions. The GitHub review copy retains inline figures so recorded results can also be inspected without executing the notebook.
 
+**Cache-only policy:** `fresh=False` never falls back to detector execution. Missing prediction files or required metadata stop with an actionable error; invalid hashes/identities also stop. Restore verified artifacts or explicitly enable the relevant fresh-inference switch. Partial four-method archives are not silently completed.
+
 | Switch | Default | Effect when enabled |
 |---|---|---|
 | `RUN_FIGURES` | `True` | Generate and display the relevant figures |
@@ -154,6 +157,8 @@ To reproduce the four final-test rows from archived predictions, set **`RUN_FINA
 - **Fresh inference:** prepare the original model files and use an empty output directory to avoid reusing matching prediction checkpoints.
 
 Detailed paths, generated artifacts, compatibility notes, and training instructions are in the [reproduction guide](useful_code/README.md). Original-artifact case studies and saved branch experiments have their own identity checks; they should not be treated as generic evaluations of an arbitrary newly trained checkpoint.
+
+Fusion configuration is copied per detector instance. Every entry in `fusion_settings` controls the executed grid, native passes, filtering, merging, or limits; optional overrides use `FusionDetector(..., fusion_settings={...})`. The defaults above retain the recorded detection behavior. `generate_predictions(..., methods=('yolo_full',))` checks and hashes only YOLO model dependencies. SVM-only exports likewise do not require YOLO weights. The default all-method export still requires both model families.
 
 ## Notebook Workflows
 
@@ -281,7 +286,9 @@ Evidence: [strong-blur case analysis](useful_code/evidence/strong_blur_cases/) a
 
 The latest integrated audit ran the **12 main code cells in sequence**, in a new kernel and an empty output directory, with model locations deliberately unavailable. It reproduced eight validation rows, four test rows, figures, and Workflows H-K using the external dataset and packaged numerical artifacts.
 
-The audit also parsed **11 Python modules**, checked **117 source-manifest entries**, and confirmed that the source package remained unchanged. No retraining, new model inference, or new latency measurement occurred in this audit.
+The audit also parsed **12 Python modules including the regression-test module**, checked **118 source-manifest entries**, and confirmed that the source package remained unchanged. No retraining, new model inference, or new latency measurement occurred in this audit.
+
+A separate [engineering regression record](verification/engineering_fixes_verification.ipynb) covers the configurable-fusion, strict cache-only, and method-specific dependency changes. Eight synthetic contract tests pass. On the fixed 48-image subset, full-image and fusion outputs exactly match the pre-refactor implementation in coordinates, scores, and ordering. A real YOLO-only export also succeeds without SVM model/settings files. These additional inference calls validate correctness and do not replace the recorded latency benchmark.
 
 - [Executed audit notebook](verification/code_audit_latest.ipynb)
 - [Machine-readable checks](verification/code_audit_checks.json)
@@ -289,6 +296,8 @@ The audit also parsed **11 Python modules**, checked **117 source-manifest entri
 - [Source-package file manifest](useful_code/PACKAGE_MANIFEST.csv)
 
 Saved prediction identities, dataset/image/label hashes, and frozen settings are checked before rescoring. Available models can be hash-verified; when models are absent, the saved export's declared model identity is used and disclosed. Rescoring cannot recover discarded proposals or measure inference time.
+
+J/K retain their archived producer hashes and separately disclose the current detector-source hash. Their model-free replay verifies saved data and reconstructed results; it does not relabel old predictions as output from today's source file. The engineering comparison separately verifies the current default detector behavior.
 
 The executed audit notebook retains its original local paths as part of the record. Use the main notebook and reproduction guide for portable reruns.
 

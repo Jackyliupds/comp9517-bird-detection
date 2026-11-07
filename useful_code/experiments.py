@@ -53,11 +53,22 @@ def _verify_archive(config, archive, split):
 
 
 def cached_predictions(config, split, names, methods=None):
-    """Validate data/model identities, not hashes of now-refactored source code."""
+    """Load a complete verified export; missing files never authorize inference."""
     archive = config.validation_archive if split == 'val' else config.test_archive
-    methods = e.METHODS if methods is None else methods
-    if not any((archive / (m + '_common_maxdet300.csv')).exists() for m in methods):
-        return {}
+    methods = e.METHODS if methods is None else ((methods,) if isinstance(methods, str) else tuple(methods))
+    if not methods or len(set(methods)) != len(methods) or set(methods) - set(e.METHODS):
+        raise ValueError(f'Select one or more distinct supported detector methods: {methods}')
+    required = [m + '_common_maxdet300.csv' for m in methods]
+    required += ['artifact_manifest.csv', 'comparison_summary.json' if split == 'val' else 'frozen_test_protocol.json',
+                 'canonical_validation_manifest.csv' if split == 'val' else 'canonical_test_manifest.csv']
+    if split == 'test' and 'yolo_fusion' in methods:
+        required.append('fusion_provenance.json')
+    missing = [name for name in required if not (archive / name).is_file()]
+    if missing:
+        flag = 'FRESH_VALIDATION' if split == 'val' else 'FRESH_TEST'
+        raise FileNotFoundError(f'Missing saved {split} prediction artifacts in {archive}: {", ".join(missing)}. '
+                                f'fresh=False is cache-only. Restore verified exports or explicitly set '
+                                f'fresh=True ({flag}=True) to allow inference.')
     _verify_archive(config, archive, split)
     manifest = archive / 'artifact_manifest.csv'
     hashes = {r['file']: r['sha256'] for r in read_csv(manifest)}
@@ -74,8 +85,6 @@ def cached_predictions(config, split, names, methods=None):
     predictions = {}
     for method in methods:
         path = archive / (method + '_common_maxdet300.csv')
-        if not path.exists():
-            continue
         assert sha256(path) == hashes[path.name], path
         predictions[method] = e.load_prediction_csv(path, names)
     canonical = archive / ('canonical_validation_manifest.csv' if split == 'val' else 'canonical_test_manifest.csv')
@@ -92,14 +101,15 @@ def cached_predictions(config, split, names, methods=None):
 
 def generate_predictions(config, split, names, methods=e.METHODS):
     """Fresh export with shared SVM features; never used as independent timing."""
-    config.check_inputs(require_models=True)
+    methods = (methods,) if isinstance(methods, str) else tuple(methods)
+    config.check_inputs(require_models=True, methods=methods)
     output = config.output / split / 'inference_cache'
     output.mkdir(parents=True, exist_ok=True)
     svm = SVMDetector(config.svm_run, config.svm_settings) if any(m in methods for m in e.METHODS[:2]) else None
     yolo = YOLODetector(config.weights, config.output / 'runtime') if any(m.startswith('yolo_') for m in methods) else None
     fusion = FusionDetector(backend=yolo) if 'yolo_fusion' in methods else None
-    identity = dict(svm_sha256=sha256(config.svm_run / 'models_LOCAL_ONLY.joblib'),
-                    yolo_sha256=sha256(config.weights), methods=list(methods), split=split,
+    identity = dict(svm_sha256=sha256(config.svm_run / 'models_LOCAL_ONLY.joblib') if svm else None,
+                    yolo_sha256=sha256(config.weights) if yolo else None, methods=list(methods), split=split,
                     detector_sha256=sha256(Path(__file__).with_name('detectors.py')),
                     svm_config=svm.config if svm else None, svm_settings=svm.settings if svm else None,
                     yolo_settings=yolo.settings if yolo else None,
@@ -135,10 +145,7 @@ def validation(config, fresh=False):
     config.check_inputs()
     context = e.validation_context(config)
     names = context['protocol']['cohorts']['validation_all']
-    predictions = {} if fresh else cached_predictions(config, 'val', names)
-    missing = [m for m in e.METHODS if m not in predictions]
-    if missing:
-        predictions.update(generate_predictions(config, 'val', names, missing))
+    predictions = generate_predictions(config, 'val', names) if fresh else cached_predictions(config, 'val', names)
     identity = model_identity(config)
     cal = context['protocol']['cohorts']['calibration']
     thresholds = {}
@@ -150,8 +157,8 @@ def validation(config, fresh=False):
     tables = e.metric_tables(context, predictions, thresholds, cohorts, output)
     context.update(predictions=predictions, thresholds=thresholds, output=output)
     summary = dict(protocol=context['protocol'], thresholds=thresholds, overall=tables['overall_metrics'],
-                   prediction_source='fresh inference' if fresh else 'verified saved exports where available',
-                   prediction_sources={m: 'Model inference or matching per-image checkpoint' if m in missing
+                   prediction_source='fresh inference' if fresh else 'verified saved exports; cache-only',
+                   prediction_sources={m: 'Model inference or matching per-image checkpoint' if fresh
                    else 'Saved raw predictions; metrics recomputed' for m in predictions},
                    source_models=identity, model_file_checks=model_file_checks(config))
     write_json(output / 'comparison_summary.json', summary)
@@ -186,26 +193,16 @@ def final_test(context, fresh=False):
     assert read_json(config.output / 'frozen_protocol.json') == frozen
     rows = sorted([r for r in e.dataset_manifest(config) if r['split'] == 'test'], key=lambda r: r['record_id'])
     names = [r['record_id'] + '.jpg' for r in rows]
-    predictions = {} if fresh else cached_predictions(config, 'test', names)
-    missing = [m for m in e.METHODS if m not in predictions]
-    if missing:
-        predictions.update(generate_predictions(config, 'test', names, missing))
+    predictions = generate_predictions(config, 'test', names) if fresh else cached_predictions(config, 'test', names)
     # Labels enter only after prediction input sources and protocol are fixed.
     gt, areas = e.load_ground_truth(config.dataset, rows)
     assert len(gt) == 240 and sum(map(len, gt.values())) == 1518
     target = dict(gt=gt, areas=areas, protocol=context['protocol'])
     output = config.output / 'test'
     tables = e.metric_tables(target, predictions, context['thresholds'], {'test': names}, output)
-    if 'yolo_fusion' not in predictions:
-        fields = list(tables['overall_metrics'][0])
-        pending = {k: None for k in fields}
-        pending.update(cohort='test', method='yolo_fusion', display_name=e.LABELS['yolo_fusion'], image_count=240,
-                       gt_count=1518)
-        tables['overall_metrics'].append(pending)
-        write_csv(output / 'overall_metrics.csv', tables['overall_metrics'])
     for method, pred in predictions.items():
         e.save_predictions(output / (method + '_common_maxdet300.csv'), pred)
-    if 'yolo_fusion' in missing:
+    if fresh:
         write_json(output / 'fusion_provenance.json', dict(split='test', image_count=len(names), max_det=300,
                    weights_sha256=sha256(config.weights),
                    prediction_sha256=sha256(output / 'yolo_fusion_common_maxdet300.csv'),
@@ -214,17 +211,17 @@ def final_test(context, fresh=False):
                    threshold=context['thresholds']['yolo_fusion'], threshold_selection_performed=False,
                    frozen_protocol=frozen, runtime=runtime_info(),
                    historical_note='New local fusion inference; original three test exports are separately identified.'))
-    elif 'yolo_fusion' in predictions:
+    else:
         write_json(output / 'fusion_provenance.json', read_json(config.test_archive / 'fusion_provenance.json'))
     write_json(output / 'test_provenance.json', dict(frozen_protocol=frozen,
-                                                     input_source='fresh inference' if fresh else 'verified archived common exports where available',
+                                                     input_source='fresh inference' if fresh else 'verified archived common exports; cache-only',
                                                      model_file_checks=model_file_checks(config),
                                                      prediction_sources={
-                                                         m: 'Model inference or matching per-image checkpoint' if m in missing
+                                                         m: 'Model inference or matching per-image checkpoint' if fresh
                                                          else 'Saved raw predictions; metrics recomputed' for m in
                                                          predictions},
                                                      labels_sha256=e.label_digest(config.dataset, 'test', gt),
-                                                     fusion_status='completed' if 'yolo_fusion' in predictions else 'not_supplied',
+                                                     fusion_status='completed',
                                                      threshold_selection_performed=False))
     return tables
 

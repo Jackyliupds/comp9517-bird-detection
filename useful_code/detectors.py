@@ -203,38 +203,66 @@ class FusionDetector(YOLODetector):
                            max_det_per_tile=1000, max_det_per_image=1000,
                            conf=.001, imgsz=512, use_full_image_pass=True)
 
-    def __init__(self, weights=None, runtime_dir=None, threads=4, backend=None):
+    def __init__(self, weights=None, runtime_dir=None, threads=4, backend=None, fusion_settings=None):
+        self.fusion_settings = dict(type(self).fusion_settings)
+        if fusion_settings is not None:
+            unknown = set(fusion_settings) - set(self.fusion_settings)
+            if unknown:
+                raise ValueError(f'Unknown fusion settings: {sorted(unknown)}')
+            self.fusion_settings.update(fusion_settings)
+        self._checked_settings()
         if backend is None:
             super().__init__(weights, runtime_dir, threads)
         else:
             self.model, self.torch = backend.model, backend.torch
             self.threads, self.settings = backend.threads, backend.settings.copy()
 
+    def _checked_settings(self):
+        """Snapshot the effective configuration before a call changes any state."""
+        cfg = dict(self.fusion_settings)
+        for key in ('tile', 'imgsz', 'max_det_per_tile', 'max_det_per_image'):
+            if type(cfg[key]) is not int or cfg[key] <= 0:
+                raise ValueError(f'{key} must be a positive integer.')
+        if type(cfg['overlap']) is not int or not 0 <= cfg['overlap'] < cfg['tile']:
+            raise ValueError('overlap must be an integer in [0, tile).')
+        if not 0 <= cfg['edge_margin'] < cfg['tile'] / 2:
+            raise ValueError('edge_margin must be in [0, tile/2).')
+        for key in ('conf', 'tile_nms_iou', 'merge_nms_iou'):
+            if not 0 <= cfg[key] <= 1:
+                raise ValueError(f'{key} must be in [0, 1].')
+        if type(cfg['use_full_image_pass']) is not bool:
+            raise ValueError('use_full_image_pass must be a boolean.')
+        return cfg
+
     def predict_rgb(self, rgb, method='yolo_fusion', max_det=300):
         import torchvision
         assert method == 'yolo_fusion'
         assert self.torch.get_num_threads() == self.threads
+        cfg = self._checked_settings()
         height, width = rgb.shape[:2]
-        tile, step, margin = 256, 128, 2
+        tile, step, margin = cfg['tile'], cfg['tile'] - cfg['overlap'], cfg['edge_margin']
         if min(height, width) < tile:
-            raise ValueError('The original fusion grid requires images at least 256 pixels wide and high.')
+            raise ValueError(f'The fusion grid requires images at least {tile} pixels wide and high.')
         # Use BGR numpy inputs, exactly as in the supplied OpenCV script.
         bgr = cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR)
         boxes, scores = [], []
 
-        def predict(image):
-            rows = self.model.predict(source=image, **self.settings)[0].boxes.data.cpu().numpy()
+        def predict(image, limit):
+            settings = dict(self.settings, imgsz=cfg['imgsz'], conf=cfg['conf'],
+                            iou=cfg['tile_nms_iou'], max_det=limit)
+            rows = self.model.predict(source=image, **settings)[0].boxes.data.cpu().numpy()
             assert np.isfinite(rows).all() and all(int(r[5]) == 0 for r in rows)
             return rows
 
-        for row in predict(bgr):
-            boxes.append(row[:4].tolist())
-            scores.append(float(row[4]))
+        if cfg['use_full_image_pass']:
+            for row in predict(bgr, cfg['max_det_per_image']):
+                boxes.append(row[:4].tolist())
+                scores.append(float(row[4]))
         xs = list(range(0, width - tile, step)) + [width - tile]
         ys = list(range(0, height - tile, step)) + [height - tile]
         for y in ys:
             for x in xs:
-                for row in predict(bgr[y:y + tile, x:x + tile]):
+                for row in predict(bgr[y:y + tile, x:x + tile], cfg['max_det_per_tile']):
                     x1, y1, x2, y2 = row[:4]
                     if ((x1 <= margin and x > 0) or (x2 >= tile - margin and x + tile < width)
                             or (y1 <= margin and y > 0) or (y2 >= tile - margin and y + tile < height)):
@@ -245,9 +273,9 @@ class FusionDetector(YOLODetector):
             return []
         boxes_t = self.torch.tensor(boxes, dtype=self.torch.float32)
         scores_t = self.torch.tensor(scores, dtype=self.torch.float32)
-        keep = torchvision.ops.nms(boxes_t, scores_t, .5)
+        keep = torchvision.ops.nms(boxes_t, scores_t, cfg['merge_nms_iou'])
         merged, confidence = boxes_t[keep].numpy(), scores_t[keep].numpy()
-        order = np.argsort(-confidence)[:1000]
+        order = np.argsort(-confidence)[:cfg['max_det_per_image']]
         merged, confidence = merged[order], confidence[order]
         merged[:, [0, 2]] = np.clip(merged[:, [0, 2]], 0, width)
         merged[:, [1, 3]] = np.clip(merged[:, [1, 3]], 0, height)

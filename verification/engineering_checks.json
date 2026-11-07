@@ -1,0 +1,15 @@
+{
+  "unit_tests": 8,
+  "unit_tests_passed": true,
+  "unchanged_prediction_images": 48,
+  "unchanged_prediction_methods": [
+    "yolo_full",
+    "yolo_fusion"
+  ],
+  "prediction_comparison": "Exact coordinates, scores and ordering; no tolerance",
+  "old_detector_sha256": "f6dc14dc12cc79eafa730a5fe521c743747c2cd48142e66cd2ed9db8d48bc9eb",
+  "new_detector_sha256": "312a6d7949fed30b3936ebdf1b4e3dd27aa9e6a31a41f11c6768a05934afcbbc",
+  "protected_artifacts_unchanged": 43,
+  "yolo_only_export_without_svm": true,
+  "yolo_only_export_predictions_exact": true
+}

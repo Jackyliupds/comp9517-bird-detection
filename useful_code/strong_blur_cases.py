@@ -42,7 +42,9 @@ def _load(config):
     assert context['protocol']['manifest_sha256'] == rule['identity']['dataset_manifest_sha256']
     assert context['protocol']['validation_labels_sha256'] == rule['identity']['validation_labels_sha256']
     assert all(context['canonical'][n]['image_sha256'] == plan['image_sha256'][n] for n in names)
-    assert sha256(CODE_DIR / 'detectors.py') == source['generation']['detector_sha256']
+    # These archived branches are the input to this model-free analysis. Keep
+    # their original producer hash separate from today's detector source hash.
+    recorded_detector = source['generation']['detector_sha256']
     declared = read_json(config.configs / 'model_identity.json')['model_sha256']['yolo']
     assert declared == rule['identity']['weights_sha256'] == source['generation']['weights_sha256']
     branches = {}
@@ -66,6 +68,8 @@ def _load(config):
     identity = dict(source_metadata_sha256=sha256(archive / 'source_identity.json'), branch_sha256=hashes,
                     rule_sha256=sha256(config.evidence / 'adaptive_fusion/frozen_rule.json'),
                     declared_weights_sha256=declared, models_loaded=False, rule=rule,
+                    recorded_detector_sha256=recorded_detector,
+                    current_detector_sha256=sha256(CODE_DIR / 'detectors.py'),
                     blur_policy=plan['blur_policy'])
     return context, names, predictions, routing, identity
 
