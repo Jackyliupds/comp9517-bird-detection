@@ -284,3 +284,16 @@ SVM/PSO training adapts the teammate-supplied COMP9517_PSO_SVM_Bilingual(1).ipyn
 - scikit-learn PCA: https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html
 - Dalal and Triggs, Histograms of Oriented Gradients for Human Detection, CVPR 2005.
 - Kennedy and Eberhart, Particle Swarm Optimization, ICNN 1995.
+
+
+## Workflow L — Frozen P2 versus HOG + PSO-SVM final test
+
+This separate final comparison uses 240 official test images and 1,518 GT. Run the new Workflow L cell in `bird_detection_experiments.ipynb`; it also works independently from the project root or `useful_code`. `RUN_P2_FINAL_TEST=True` only rescores saved predictions, while `RUN_FIGURES` controls PNG/SVG output. It never loads weights, runs detectors, trains a model or selects a threshold.
+
+The stage uses `p2_test_comparison.py`, the P2 CSV and full image list in `predictions/p2_test/`, and the already-packaged PSO-SVM CSV/protocol in `predictions/test/`. It checks artifact hashes, dataset identity, all 240 IDs, image/label hashes, frozen thresholds and both recorded metric rows before exporting results under `Config.output/p2_pso_final_test`.
+
+P2 uses confidence 0.25, fixed during validation; PSO-SVM uses archived validation-calibrated margin 0.9974829759840524. AP50 uses all retained scores with score-first one-to-one matching, IoU 0.5, 101-point interpolation and top 300/image. Small means pixel box area <256 (48 test targets), not the training-area tertiles from C–K. P2 test inference used CPU; no matched latency benchmark is claimed. Historical PSO-SVM test results had already been exposed.
+
+Recorded AP50 is 86.173735% for P2 and 3.480415% for PSO-SVM. P2 TP/FP/FN is 1256/338/262; PSO-SVM is 90/877/1428. The stage generates `final_comparison.csv`, `.json`, `.md`, `completion_checks.json`, and `p2_pso_test_comparison.png/.svg`. Original four-method and H–K outputs remain separate.
+
+For the original one-time inference handoff, the private repository preserves `../input_materials/p2_test_handoff/p2_test_handoff.zip`. Models remain outside this source package and must be excluded from the source-only assignment ZIP. Saved-prediction reproduction does not need that ZIP.

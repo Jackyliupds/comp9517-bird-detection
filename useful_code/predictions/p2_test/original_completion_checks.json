@@ -1,0 +1,10 @@
+{
+  "official_image_ids_match": true,
+  "image_count": 240,
+  "gt_count": 1518,
+  "pso_archived_metrics_reproduced": true,
+  "test_threshold_tuning": false,
+  "small_definition": "pixel box area < 256",
+  "matched_latency_measured": false,
+  "input_files_unchanged": true
+}

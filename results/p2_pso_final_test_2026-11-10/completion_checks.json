@@ -1,0 +1,10 @@
+{
+  "image_count": 240,
+  "gt_count": 1518,
+  "small_gt": 48,
+  "all_recorded_metrics_reproduced": true,
+  "prediction_and_dataset_hashes_verified": true,
+  "model_inference_performed": false,
+  "threshold_selection_performed": false,
+  "source_identity_sha256": "8d56c81f1b281b712a004410cc17f4fec67e4c9d27aedd0bf1a36daa347bf34c"
+}

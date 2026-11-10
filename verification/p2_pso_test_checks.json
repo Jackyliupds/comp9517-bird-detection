@@ -1,0 +1,21 @@
+{
+  "image_count": 240,
+  "gt_count": 1518,
+  "small_gt": 48,
+  "all_recorded_metrics_reproduced": true,
+  "prediction_and_dataset_hashes_verified": true,
+  "model_inference_performed": false,
+  "threshold_selection_performed": false,
+  "source_identity_sha256": "8d56c81f1b281b712a004410cc17f4fec67e4c9d27aedd0bf1a36daa347bf34c",
+  "original_c_to_k_cell_sources_unchanged": true,
+  "original_saved_outputs_unchanged": true,
+  "original_cells_preserved": 23,
+  "added_workflow": "L",
+  "notebook_cell_status": "STOPPED_OK",
+  "notebook_cell_id": "f5ed7730d3d71aeb",
+  "verification_scope": "Focused Workflow L rescore and figure run in the isolated repository checkout; original C-K were not rerun.",
+  "evaluator_sha256": "c36e13f609d8b48438f0790d363d5141be498058f9cdc5459272e5003ee01674",
+  "new_cell_outputs_saved": true,
+  "new_cell_saved_outputs": 4,
+  "source_manifest_entries": 130
+}

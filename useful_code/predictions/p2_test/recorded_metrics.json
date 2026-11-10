@@ -1,0 +1,42 @@
+{
+  "split": "test",
+  "image_count": 240,
+  "ids_sha256": "c65d98ae32d6a925657e53f0f04cbcf0d0b5c8ad5a88d80e6d34274cd81d16cc",
+  "max_det": 300,
+  "matching_iou": 0.5,
+  "ap_points": 101,
+  "results": {
+    "P2": {
+      "image_count": 240,
+      "gt_count": 1518,
+      "evaluated_predictions": 19330,
+      "ap50": 0.8617373541230618,
+      "threshold": 0.25,
+      "tp": 1256,
+      "fp": 338,
+      "fn": 262,
+      "precision": 0.7879548306148055,
+      "recall": 0.8274044795783926,
+      "f1": 0.8071979434447301,
+      "small_gt": 48,
+      "small_tp": 19,
+      "small_recall": 0.3958333333333333
+    },
+    "PSO-SVM": {
+      "image_count": 240,
+      "gt_count": 1518,
+      "evaluated_predictions": 72000,
+      "ap50": 0.03480415336933718,
+      "threshold": 0.9974829759840524,
+      "tp": 90,
+      "fp": 877,
+      "fn": 1428,
+      "precision": 0.09307135470527404,
+      "recall": 0.05928853754940711,
+      "f1": 0.07243460764587525,
+      "small_gt": 48,
+      "small_tp": 0,
+      "small_recall": 0.0
+    }
+  }
+}
