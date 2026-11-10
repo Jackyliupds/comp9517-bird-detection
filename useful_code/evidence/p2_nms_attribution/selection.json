@@ -1,0 +1,25 @@
+{
+  "image_id": "beach_bird_1548.jpg",
+  "plan": {
+    "image_id": "beach_bird_1548.jpg",
+    "split": "val",
+    "matching_iou": 0.5,
+    "merge_nms_iou": 0.5,
+    "common_max_det": 300,
+    "native_max_det": 1000,
+    "scope": "Post-native-NMS candidates only; native NMS and raw network proposals are not attributed.",
+    "comparisons": [
+      "Full native output at its original threshold",
+      "Full native output at the fusion threshold",
+      "Full candidates only with merge NMS at the fusion threshold",
+      "All candidates with merge NMS disabled at the fusion threshold",
+      "Production fusion at the fusion threshold",
+      "Production fusion at the full-image threshold"
+    ],
+    "intervention": "Keep recorded boxes/scores fixed; remove only merge NMS or tile candidates.",
+    "interpretation": "Post-hoc diagnosis of one selected validation failure, not a new method or a generalization result.",
+    "parameter_selection": false,
+    "test_evaluation": false,
+    "selection": "Comparison cohort, 1..4 GT; greatest full-minus-fusion TP loss, then FP increase, then image ID"
+  }
+}

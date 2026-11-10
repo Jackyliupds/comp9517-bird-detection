@@ -1,7 +1,0 @@
-method,item,seconds,scope,status
-baseline_svm,Final fit / complete training,,Not preserved; do not substitute search/inference time,missing
-pso_svm,Final fit / complete training,,"Not preserved; preparation, mining and final fit not covered by search sum",missing
-pso_svm,64 candidate evaluations,2519.5440668330994,Candidate fit + search validation scoring/NMS/AP; excludes pre-extracted validation features and final fit,verified_saved_csv
-yolo_full,Saved epoch segments,20880,Approximate 100-epoch segmented runtime including validation; not exact wall clock,teammate_report_logs_pending
-yolo_full,Including interrupted recomputation,21180,"Approximate alternative accounting, not an additional duration to add to the preceding row",teammate_report_logs_pending
-yolo_fusion,Additional training,0,Same trained weights; no extra training according to teammate,teammate_report

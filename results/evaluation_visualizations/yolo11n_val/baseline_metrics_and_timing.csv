@@ -1,2 +1,0 @@
-method,split,image_count,map50,precision,recall,f1,confidence_threshold,tp,fp,fn,mean_ms_per_image,median_ms_per_image,p95_ms_per_image,sequential_images_per_second,mean_pass_seconds,cpu,cpu_threads,batch,repeats,warmup_images,run_id
-YOLO11n full-image baseline,val,291,0.8593943946916567,0.7441204139228599,0.8583830710797613,0.7971781305114638,0.25,1582,544,261,18.53993022215981,17.738957991241477,20.521024602930993,53.93763557991994,5.395119694648504,Apple M5,4,1,3,5,20261029_150832

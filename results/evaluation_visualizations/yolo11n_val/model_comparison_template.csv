@@ -1,5 +1,0 @@
-method,status,split,run_id,data_version,map50,precision,recall,f1,confidence_threshold,tp,fp,fn,mean_ms_per_image,median_ms_per_image,p95_ms_per_image,device,cpu_threads,batch,training_hours_estimate,training_time_status,search_seconds,notes
-HOG + ordinary SVM,awaiting_handoff,val,,,,,,,,,,,,,,,,,,awaiting_trainer,,Need full-image predictions and score definition
-HOG + hybrid-kernel SVM + PSO,awaiting_handoff,val,,,,,,,,,,,,,,,,,,awaiting_trainer,,Need full-image predictions and separate search time
-YOLO11n full-image baseline,measured_with_annotation_review_pending,val,20261029_150832,current_supplied_labels_review_pending,0.8593943946916567,0.7441204139228599,0.8583830710797613,0.7971781305114638,0.25,1582,544,261,18.53993022215981,17.738957991241477,20.521024602930993,Apple M5 CPU,4,1,5.7935944444444445,log_estimate_not_complete_wall_time,,Accuracy re-evaluated at timed settings; 5 warmup images and 3 passes; label audit pending
-YOLO11n sliced inference,awaiting_handoff,val,,,,,,,,,,,,,,,,,,awaiting_trainer,,Need original-image predictions and tile overlap merging settings

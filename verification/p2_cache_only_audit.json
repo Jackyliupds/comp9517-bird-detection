@@ -1,0 +1,68 @@
+{
+  "profile": "P2 revision",
+  "fresh_kernel": true,
+  "code_cells": [
+    {
+      "cell_id": "9d33e8490cac65a1",
+      "passed": true
+    },
+    {
+      "cell_id": "89c7667705b379df",
+      "passed": true
+    },
+    {
+      "cell_id": "8a031a7d823d1d53",
+      "passed": true
+    },
+    {
+      "cell_id": "b82f0ee6e370e32",
+      "passed": true
+    },
+    {
+      "cell_id": "47e8ea5320dd0546",
+      "passed": true
+    },
+    {
+      "cell_id": "6c631a5a64756ac8",
+      "passed": true
+    },
+    {
+      "cell_id": "1acb5dd7bf99d50c",
+      "passed": true
+    },
+    {
+      "cell_id": "3ae5b20e8949b22d",
+      "passed": true
+    },
+    {
+      "cell_id": "f9c0ca4fdbc43d29",
+      "passed": true
+    },
+    {
+      "cell_id": "373f03d1773a6bb9",
+      "passed": true
+    },
+    {
+      "cell_id": "8d62e770feb7b0c5",
+      "passed": true
+    },
+    {
+      "cell_id": "c213c484e41237ae",
+      "passed": true
+    },
+    {
+      "cell_id": "f5ed7730d3d71aeb",
+      "passed": true
+    }
+  ],
+  "all_code_cells_passed": true,
+  "detector_constructors_blocked": [
+    "SVMDetector",
+    "YOLODetector",
+    "FusionDetector"
+  ],
+  "detector_construction_calls": 0,
+  "fresh_inference_flags": false,
+  "timing_reused_from_verified_p2_archives": true,
+  "formal_test_reused": true
+}

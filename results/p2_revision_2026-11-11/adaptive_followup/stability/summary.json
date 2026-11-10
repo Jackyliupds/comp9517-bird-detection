@@ -1,0 +1,100 @@
+{
+  "primary_cutoff": 16,
+  "repeats": 200,
+  "calibration_images": 64,
+  "calibration_source_groups": 33,
+  "selection_frequency": [
+    {
+      "cutoff": 0,
+      "selections": 3,
+      "fraction": 0.015
+    },
+    {
+      "cutoff": 4,
+      "selections": 26,
+      "fraction": 0.13
+    },
+    {
+      "cutoff": 8,
+      "selections": 47,
+      "fraction": 0.235
+    },
+    {
+      "cutoff": 12,
+      "selections": 0,
+      "fraction": 0.0
+    },
+    {
+      "cutoff": 16,
+      "selections": 104,
+      "fraction": 0.52
+    },
+    {
+      "cutoff": 24,
+      "selections": 0,
+      "fraction": 0.0
+    },
+    {
+      "cutoff": 32,
+      "selections": 10,
+      "fraction": 0.05
+    },
+    {
+      "cutoff": 301,
+      "selections": 10,
+      "fraction": 0.05
+    }
+  ],
+  "sensitivity": [
+    {
+      "cutoff": 12,
+      "primary": false,
+      "fusion_images": 37,
+      "image_count": 203,
+      "gt_count": 1436,
+      "evaluated_predictions": 16551,
+      "ap50": 0.8727233118415979,
+      "threshold": 0.48484915494918823,
+      "tp": 1081,
+      "fp": 93,
+      "fn": 355,
+      "precision": 0.9207836456558773,
+      "recall": 0.7527855153203342,
+      "f1": 0.828352490421456
+    },
+    {
+      "cutoff": 16,
+      "primary": true,
+      "fusion_images": 25,
+      "image_count": 203,
+      "gt_count": 1436,
+      "evaluated_predictions": 17248,
+      "ap50": 0.8693161375660782,
+      "threshold": 0.48484915494918823,
+      "tp": 1063,
+      "fp": 88,
+      "fn": 373,
+      "precision": 0.9235447437011295,
+      "recall": 0.7402506963788301,
+      "f1": 0.8218013142636258
+    },
+    {
+      "cutoff": 24,
+      "primary": false,
+      "fusion_images": 15,
+      "image_count": 203,
+      "gt_count": 1436,
+      "evaluated_predictions": 17547,
+      "ap50": 0.8742910081432547,
+      "threshold": 0.48484915494918823,
+      "tp": 1057,
+      "fp": 81,
+      "fn": 379,
+      "precision": 0.9288224956063269,
+      "recall": 0.7360724233983287,
+      "f1": 0.8212898212898213
+    }
+  ],
+  "rule_changed": false,
+  "note": "Conditional bootstrap selection frequencies, not probabilities of an optimal cutoff or independent generalization evidence. Nearby-cutoff results do not select a replacement rule."
+}

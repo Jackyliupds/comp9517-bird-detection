@@ -1,7 +1,8 @@
 {
   "model_sha256": {
     "svm": "ee694fd4af0fc2607492dbb38f1d942b077861d8afb51123d3bad6738b563b99",
-    "yolo": "880d2545016010bf058665aaaadb395799028835dd1980dc60797b4edd1d9e5e"
+    "yolo": "06e38ef3f99ac8f6ff626d6c0cd683173be93d7ea7917d032427c3637c2948a8"
   },
-  "note": "Declared identities of the supplied saved predictions. Missing model files are not independently hash-verified."
+  "note": "Declared identities of the supplied saved predictions. Missing model files are not independently hash-verified.",
+  "profile": "P2 revision; yolo_full and yolo_fusion are stable internal IDs for the pinned P2 checkpoint"
 }

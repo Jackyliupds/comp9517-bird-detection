@@ -1,7 +1,0 @@
-record,source,device,total_seconds,mean_ms_per_image,boundary,directly_comparable_between_systems
-Local full-image warmed latency,Measured run 20261029_150832,Apple M5,5.395119694648504,18.53993022215981,Preloaded RGB image to CPU boxes; 5 warmups; 3 passes; no disk/model load,False
-Hybrid total export wall time,Team export metadata,Not supplied,166.37943196296692,571.7506253022918,Excludes warm-up. All timings measured on the same machine in one run. full_image_pass_seconds is the comparable full-image baseline cost. Exact I/O and hardware details require confirmation.,False
-Hybrid Full-image branch,Team export metadata / residual,Not supplied,15.772144556045532,54.199809470946846,Component of a single provided hybrid export run; not a matched local benchmark.,False
-Hybrid Tile stage,Team export metadata / residual,Not supplied,148.67264342308044,510.90255471848957,Component of a single provided hybrid export run; not a matched local benchmark.,False
-Hybrid Merge stage,Team export metadata / residual,Not supplied,0.16592669486999512,0.570194827731942,Component of a single provided hybrid export run; not a matched local benchmark.,False
-Hybrid Other export overhead,Team export metadata / residual,Not supplied,1.7687172889709473,6.07806628512353,Component of a single provided hybrid export run; not a matched local benchmark.,False

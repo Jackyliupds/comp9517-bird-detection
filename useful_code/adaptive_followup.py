@@ -31,7 +31,8 @@ def stability(context, adaptive, repeats=200, seed=20261107):
     primary, threshold = rule['cutoff'], rule['thresholds']['yolo_adaptive']
     cal = context['protocol']['cohorts']['calibration']
     compare = context['protocol']['cohorts']['comparison_excluding_svm_selection']
-    neighbors = sorted({12, 16, 24, primary})
+    position = a.CUTOFFS.index(primary)
+    neighbors = list(a.CUTOFFS[max(0, position - 1):min(len(a.CUTOFFS), position + 2)])
     output = context['config'].output / 'adaptive_followup/stability'
     plan = dict(rule=rule, repeats=repeats, seed=seed, sensitivity_cutoffs=neighbors,
                 bootstrap_candidates=list(a.CUTOFFS), sampling='Calibration source groups with replacement',
@@ -139,7 +140,7 @@ def blur(context, adaptive, fresh=False):
                       newly_executed_branch_calls=calls, cached_image_sigma_cases=cache_hits)
         write_json(output / 'source_identity.json', source)
     else:
-        archive = CODE_DIR / 'predictions/adaptive_blur'
+        archive = CODE_DIR / 'predictions/p2_adaptive_blur'
         source = read_json(archive / 'source_identity.json')
         assert source['plan'] == plan, 'Saved blur branches do not match the fixed rule/data.'
         for sigma in SIGMAS:

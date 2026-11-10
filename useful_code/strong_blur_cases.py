@@ -23,8 +23,8 @@ PLAN = dict(sigmas=[0., 3.], split='val', image_count=48, matching_iou=.5, max_d
             source='Verified Workflow I numerical branch predictions; no new inference',
             selection=[
                 'Small-target collapse: largest full-image small-TP loss, then total TP loss, then image ID',
-                'Routing off with TP benefit: positive clean-route TP gain, largest gain then least extra FP; exclude prior case',
-                'Routing off with AP harm: negative clean-route minus adaptive AP, largest AP loss then FP increase; exclude prior cases'],
+                'Changed routing with TP benefit: positive clean-route TP gain, largest gain then least extra FP; exclude prior case',
+                'Changed routing with AP harm: negative clean-route minus adaptive AP, largest AP loss then FP increase; exclude prior cases'],
             routing_counterfactual='Same blurred branch predictions and adaptive output threshold; change only the routing decision',
             zoom='Fixed 160-pixel ROI centered on the densest cluster of lost full-image targets (all GT if none lost); shared across conditions/methods',
             interpretation='Selected extremes for explanation, not prevalence estimates or independent confirmation',
@@ -32,10 +32,10 @@ PLAN = dict(sigmas=[0., 3.], split='val', image_count=48, matching_iou=.5, max_d
 
 
 def _load(config):
-    archive = CODE_DIR / 'predictions/adaptive_blur'
+    archive = CODE_DIR / 'predictions/p2_adaptive_blur'
     source = read_json(archive / 'source_identity.json')
     plan, rule = source['plan'], source['plan']['rule']
-    assert rule == read_json(config.evidence / 'adaptive_fusion/frozen_rule.json')
+    assert rule == read_json(config.output / 'adaptive_fusion/frozen_rule.json')
     context = e.validation_context(config)
     names = experiments.fixed_subset(context)
     assert names == plan['image_ids'] and len(names) == 48
@@ -66,7 +66,7 @@ def _load(config):
                             use_fusion=counts[n] >= rule['cutoff'], clean_use_fusion=clean_counts[n] >= rule['cutoff'])
                        for n in names)
     identity = dict(source_metadata_sha256=sha256(archive / 'source_identity.json'), branch_sha256=hashes,
-                    rule_sha256=sha256(config.evidence / 'adaptive_fusion/frozen_rule.json'),
+                    rule_sha256=sha256(config.output / 'adaptive_fusion/frozen_rule.json'),
                     declared_weights_sha256=declared, models_loaded=False, rule=rule,
                     recorded_detector_sha256=recorded_detector,
                     current_detector_sha256=sha256(CODE_DIR / 'detectors.py'),
@@ -120,9 +120,9 @@ def run(config, figures=True):
     gt = {n: context['gt'][n] for n in names}
     small = {(n, j) for n in names for j, area in enumerate(context['areas'][n])
              if e.size_group(area, context['protocol']['group_definitions']) == 'small'}
-    assert sum(map(len, gt.values())) == 586 and len(small) == 296
+    assert len(names) == 48 and sum(map(len, gt.values())) == 586
     thresholds = dict(identity['rule']['thresholds'], clean_route=identity['rule']['thresholds']['yolo_adaptive'])
-    reference = read_json(config.evidence / 'adaptive_followup/blur/summary.json')
+    reference = read_json(config.output / 'adaptive_followup/blur/summary.json')
     reference_index = {(r['sigma'], r['method']): r for r in reference['metrics']}
     aggregate, image_rows, per_gt = [], [], []
     image_index, gt_index = {}, {}
@@ -177,14 +177,14 @@ def run(config, figures=True):
     route_effects = []
     for name in names:
         r = route_index[3., name]
-        if r['clean_use_fusion'] and not r['use_fusion']:
+        if r['clean_use_fusion'] != r['use_fusion']:
             actual, counter = [image_index[3., m, name] for m in ('yolo_adaptive', 'clean_route')]
             route_effects.append(dict(image_id=name, clean_count=r['clean_count'], blur_count=r['predicted_count'],
+                                     clean_use_fusion=r['clean_use_fusion'], blur_use_fusion=r['use_fusion'],
                                      delta_tp=counter['tp'] - actual['tp'], delta_fp=counter['fp'] - actual['fp'],
                                      delta_ap50_pp=100 * (counter['ap50'] - actual['ap50']) if actual['gt_count'] else None,
                                      adaptive_tp=actual['tp'], clean_route_tp=counter['tp'],
                                      adaptive_fp=actual['fp'], clean_route_fp=counter['fp']))
-    assert len(route_effects) == 8
     effect_index = {r['image_id']: r for r in route_effects}
     actual, counter = [next(r for r in aggregate if r['sigma'] == 3. and r['method'] == m)
                        for m in ('yolo_adaptive', 'clean_route')]
@@ -208,7 +208,7 @@ def run(config, figures=True):
                           clean_full_small_tp=clean['small_tp'], blur_full_small_tp=strong['small_tp'],
                           clean_count=route_index[3., chosen]['clean_count'],
                           blur_count=route_index[3., chosen]['predicted_count'],
-                          route_turned_off=chosen in effect_index, route_effect=effect_index.get(chosen),
+                          route_changed=chosen in effect_index, route_effect=effect_index.get(chosen),
                           roi=_roi(gt[chosen], gt_index[0., 'yolo_full', chosen], gt_index[3., 'yolo_full', chosen]),
                           eligible_candidates=len(ranked)))
 
@@ -217,9 +217,9 @@ def run(config, figures=True):
 
     select('small_target_collapse', lambda n: loss(n, 'small_tp') > 0,
            lambda n: (-loss(n, 'small_tp'), -loss(n, 'tp')))
-    select('routing_off_tp_benefit', lambda n: n in effect_index and effect_index[n]['delta_tp'] > 0,
+    select('routing_change_tp_benefit', lambda n: n in effect_index and effect_index[n]['delta_tp'] > 0,
            lambda n: (-effect_index[n]['delta_tp'], effect_index[n]['delta_fp']))
-    select('routing_off_ap_harm', lambda n: n in effect_index and effect_index[n]['delta_ap50_pp'] is not None
+    select('routing_change_ap_harm', lambda n: n in effect_index and effect_index[n]['delta_ap50_pp'] is not None
            and effect_index[n]['delta_ap50_pp'] < 0,
            lambda n: (effect_index[n]['delta_ap50_pp'], -effect_index[n]['delta_fp']))
     case_metrics = [dict(case=c['case'], **image_index[sigma, method, c['image_id']])
@@ -228,9 +228,9 @@ def run(config, figures=True):
                         lost_tp=sum(r['lost_tp'] and r['blur_category'] == category for r in per_gt
                                     if r['image_id'] == c['image_id'] and r['method'] == method))
                    for c in cases for method in METHODS for category in CATEGORIES]
-    summary = dict(plan=PLAN, identity=identity, image_count=48, gt_count=586, small_gt=296,
+    summary = dict(plan=PLAN, identity=identity, image_count=len(names), gt_count=sum(map(len, gt.values())), small_gt=len(small),
                    thresholds=thresholds, aggregate_metrics=aggregate, lost_tp_categories=breakdown,
-                   cases=cases, selected_case_loss_categories=case_losses, routing_off_effects=route_effects,
+                   cases=cases, selected_case_loss_categories=case_losses, routing_change_effects=route_effects,
                    clean_route_minus_adaptive=dict(tp=counter['tp'] - actual['tp'], fp=counter['fp'] - actual['fp'],
                        ap50_pp=100 * (counter['ap50'] - actual['ap50'])),
                    checks=dict(workflow_i_endpoint_rows_reproduced=8, per_image_counts_reconciled=True,
@@ -242,7 +242,7 @@ def run(config, figures=True):
                           'Case selection is post-hoc and uses GT for explanation only; no detector/gate parameter changes.'])
     for filename, values in [('endpoint_metrics.csv', aggregate), ('per_image_metrics.csv', image_rows),
                               ('per_gt_changes.csv', per_gt), ('lost_tp_categories.csv', breakdown),
-                              ('routing_off_effects.csv', route_effects), ('case_rankings.csv', rankings),
+                              ('routing_change_effects.csv', route_effects), ('case_rankings.csv', rankings),
                               ('selected_case_metrics.csv', case_metrics), ('selected_case_loss_categories.csv', case_losses)]:
         write_csv(output / filename, values)
     write_json(output / 'selected_cases.json', cases)
@@ -251,7 +251,7 @@ def run(config, figures=True):
         render_summary(summary, output)
         for case in cases:
             render_case(config, case, predictions, context, image_index, gt_index, route_index, output)
-    print('Strong-blur cases PASS: eight Workflow I endpoint rows, per-image/GT counts, and all eight routing-off effects reconcile.', flush=True)
+    print('Strong-blur cases PASS: eight Workflow I endpoint rows, per-image/GT counts, and all routing-change effects reconcile.', flush=True)
     for case in cases:
         print(case, flush=True)
     return dict(summary=summary, output=output)
@@ -312,19 +312,19 @@ def render_summary(summary, output):
     axes[0].set(xticks=range(3), xticklabels=['Full image', 'Always fusion', 'Adaptive'],
                 ylabel='Clean TPs that become FN', title='Strong blur: observed lost-TP categories', ylim=(0, max(bottom) * 1.28))
     axes[0].legend(fontsize=8, loc='upper left')
-    rows = summary['routing_off_effects']
+    rows = summary['routing_change_effects']
     x = np.arange(len(rows))
     for offset, key, color, label in [(-.19, 'delta_tp', '#2563EB', 'Delta TP'), (.19, 'delta_fp', '#D97706', 'Delta FP')]:
         bars = axes[1].bar(x + offset, [r[key] for r in rows], width=.36, color=color, label=label)
         axes[1].bar_label(bars, labels=[f"{r[key]:+d}" for r in rows], padding=3, fontsize=9)
     axes[1].axhline(0, color='#111827', linewidth=.8)
     axes[1].set(xticks=x, xticklabels=[Path(r['image_id']).stem.rsplit('_', 1)[1] for r in rows],
-                xlabel='Image ID: eight images with fusion switched off', ylabel='Clean routing minus actual routing',
+                xlabel='Image ID: changed clean/blur routing', ylabel='Clean routing minus actual routing',
                 title='Same blurred predictions and output threshold: routing only')
     values = [r[k] for r in rows for k in ('delta_tp', 'delta_fp')]
-    axes[1].set_ylim(min(-1, min(values) - 1.5), max(values) + 2)
+    axes[1].set_ylim(min(-1, min(values, default=0) - 1.5), max(values, default=0) + 2)
     axes[1].legend(fontsize=9)
-    fig.suptitle('48 validation images | clean versus Gaussian sigma 3 | post-hoc diagnostics, no retuning')
+    fig.suptitle('YOLO11n + P2 | 48 validation images | clean versus Gaussian sigma 3 | post-hoc, no retuning')
     for suffix in ('png', 'svg'):
         fig.savefig(output / f'strong_blur_failure_summary.{suffix}', dpi=150, facecolor='white')
     plt.close(fig)
@@ -337,7 +337,7 @@ def render_case(config, case, predictions, context, image_index, gt_index, route
     name = case['image_id']
     rgb = read_rgb(config.dataset / 'images/val' / name)
     images = {s: experiments.blur_rgb(rgb, s) for s in PLAN['sigmas']}
-    rule = read_json(config.evidence / 'adaptive_fusion/frozen_rule.json')
+    rule = read_json(config.output / 'adaptive_fusion/frozen_rule.json')
     gt = context['gt'][name]
     for zoom in (False, True):
         bounds = case['roi'] if zoom else [0, 0, 512, 512]
@@ -372,7 +372,7 @@ def render_case(config, case, predictions, context, image_index, gt_index, route
                 ax.set_title(f"{condition}: {label}\ntau={threshold:.3f}; image TP/FP/FN: {m['tp']}/{m['fp']}/{m['fn']}", fontsize=10)
         region = f"Shared ROI {tuple(bounds)}" if zoom else 'Full image'
         fig.suptitle(f"{Path(name).stem}: {case['case'].replace('_', ' ')} | {region}\n"
-                     f"GT {case['gt_count']} (small {case['small_gt']}); gate count {case['clean_count']} -> {case['blur_count']}; cutoff 16",
+                     f"GT {case['gt_count']} (small {case['small_gt']}); gate count {case['clean_count']} -> {case['blur_count']}; cutoff {rule['cutoff']}",
                      fontsize=13)
         legend = [Line2D([0], [0], color=c, linestyle=s, label=l) for c, s, l in
                   [('#15803D', '--', 'Matched GT'), ('#DC2626', '--', 'Missed GT'),

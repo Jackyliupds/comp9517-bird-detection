@@ -10,9 +10,9 @@ from PIL import Image
 from common import read_csv, write_csv, read_json, sha256
 from detectors import overlap_matrices
 
-METHODS = ('baseline_svm', 'pso_svm', 'yolo_full', 'yolo_fusion')
-LABELS = dict(baseline_svm='HOG + RBF-SVM', pso_svm='HOG + PSO-SVM', yolo_full='YOLO full image',
-              yolo_fusion='YOLO full image + slices')
+METHODS = ('pso_svm', 'yolo_full', 'yolo_fusion')
+LABELS = dict(pso_svm='HOG + PSO-SVM', yolo_full='YOLO11n + P2',
+              yolo_fusion='YOLO11n + P2 + slices')
 MAX_DET = 300
 IOU = .5
 
@@ -128,7 +128,7 @@ def density_group(count):
 
 
 def size_group(area, definitions):
-    return 'small' if area <= definitions['size']['q1'] else 'medium' if area <= definitions['size']['q2'] else 'large'
+    return 'small' if area < definitions['size']['q1'] else 'medium' if area <= definitions['size']['q2'] else 'large'
 
 
 def evaluator_checks():
@@ -201,10 +201,11 @@ def validation_context(config):
     assert {groups[n] for n in cal}.isdisjoint(groups[n] for n in search)
     q1, q2 = map(float, np.quantile([a for xs in train_areas.values() for a in xs], [1 / 3, 2 / 3]))
     assert sum(map(len, gt.values())) == 1843 and sum(map(len, train_gt.values())) == 8663
-    definitions = dict(size=dict(q1=q1, q2=q2, source='Training GT normalized-area tertiles'),
+    definitions = dict(size=dict(q1=256 / 512**2, q2=1024 / 512**2,
+                                  source='Fixed pixel areas: small <256; medium 256..1024; large >1024'),
                        density=dict(q50=4, q90=16, source='Training positive-image count quantiles'))
     protocol = dict(split='val', max_det=300, iou=.5, group_definitions=definitions,
-                    threshold_objective='Maximum micro F1 on the common 64 calibration images',
+                    threshold_objective='P2 full 0.25 and PSO margin frozen in handoff; fusion max-F1 on 64 calibration images',
                     cohorts=dict(validation_all=sorted(gt), calibration=cal, svm_search=search,
                                  comparison_excluding_svm_selection=comparison),
                     manifest_sha256=sha256(config.dataset / 'dataset_manifest.csv'),

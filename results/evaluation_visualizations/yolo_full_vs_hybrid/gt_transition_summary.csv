@@ -1,8 +1,0 @@
-group_type,group,gt_count,both_matched,hybrid_only,full_only,both_missed,net_tp_gain
-overall,all,1843,1553,92,29,169,63
-size,small,634,477,69,6,82,63
-size,medium,657,560,19,14,64,5
-size,large,552,516,4,9,23,-5
-density,low,301,278,3,6,14,-3
-density,medium,752,634,24,15,79,9
-density,high,790,641,65,8,76,57

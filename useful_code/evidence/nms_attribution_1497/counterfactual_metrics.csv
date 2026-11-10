@@ -1,7 +1,0 @@
-variant,retained_candidates,image_count,gt_count,evaluated_predictions,ap50,threshold,tp,fp,fn,precision,recall,f1
-full_native_original_threshold,15,1,4,15,0.7524752475247525,0.4081404209136963,3,1,1,0.75,0.75,0.75
-full_native_same_fusion_threshold,15,1,4,15,0.7524752475247525,0.47134944796562195,3,1,1,0.75,0.75,0.75
-full_only_merge_nms_0.5,7,1,4,7,0.7524752475247525,0.47134944796562195,3,1,1,0.75,0.75,0.75
-all_candidates_merge_nms_disabled,70,1,4,70,0.18811881188118812,0.47134944796562195,3,10,1,0.23076923076923078,0.75,0.35294117647058826
-production_fusion,26,1,4,26,0.0,0.47134944796562195,0,4,4,0.0,0.0,0.0
-fusion_same_full_threshold,26,1,4,26,0.0,0.4081404209136963,0,4,4,0.0,0.0,0.0

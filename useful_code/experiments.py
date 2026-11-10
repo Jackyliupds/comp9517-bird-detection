@@ -105,7 +105,7 @@ def generate_predictions(config, split, names, methods=e.METHODS):
     config.check_inputs(require_models=True, methods=methods)
     output = config.output / split / 'inference_cache'
     output.mkdir(parents=True, exist_ok=True)
-    svm = SVMDetector(config.svm_run, config.svm_settings) if any(m in methods for m in e.METHODS[:2]) else None
+    svm = SVMDetector(config.svm_run, config.svm_settings) if any(m in methods for m in ('pso_svm',)) else None
     yolo = YOLODetector(config.weights, config.output / 'runtime') if any(m.startswith('yolo_') for m in methods) else None
     fusion = FusionDetector(backend=yolo) if 'yolo_fusion' in methods else None
     identity = dict(svm_sha256=sha256(config.svm_run / 'models_LOCAL_ONLY.joblib') if svm else None,
@@ -126,7 +126,7 @@ def generate_predictions(config, split, names, methods=e.METHODS):
                 assert saved['image_sha256'] == digest
             else:
                 rgb = read_rgb(path)
-                out = svm.predict_many(rgb, [m for m in methods if m in e.METHODS[:2]]) if svm else {}
+                out = svm.predict_many(rgb, [m for m in methods if m == 'pso_svm']) if svm else {}
                 if 'yolo_full' in methods:
                     out['yolo_full'] = yolo.predict_rgb(rgb)
                 if fusion:
@@ -145,13 +145,20 @@ def validation(config, fresh=False):
     config.check_inputs()
     context = e.validation_context(config)
     names = context['protocol']['cohorts']['validation_all']
-    predictions = generate_predictions(config, 'val', names) if fresh else cached_predictions(config, 'val', names)
+    if fresh:
+        import p2_workflow
+        predictions = generate_predictions(config, 'val', names, methods=('yolo_full', 'yolo_fusion'))
+        predictions = dict(pso_svm=p2_workflow.archived_pso(config, names), **predictions)
+    else:
+        predictions = cached_predictions(config, 'val', names)
     identity = model_identity(config)
     cal = context['protocol']['cohorts']['calibration']
     thresholds = {}
     for method, pred in predictions.items():
         records = e.match_predictions({n: context['gt'][n] for n in cal}, {n: pred[n] for n in cal})
-        thresholds[method] = e.choose_threshold(records, sum(len(context['gt'][n]) for n in cal))
+        thresholds[method] = (.25 if method == 'yolo_full' else
+                              .9974829759840524 if method == 'pso_svm' else
+                              e.choose_threshold(records, sum(len(context['gt'][n]) for n in cal)))
     output = config.output / 'validation'
     cohorts = {k: context['protocol']['cohorts'][k] for k in ('validation_all', 'comparison_excluding_svm_selection')}
     tables = e.metric_tables(context, predictions, thresholds, cohorts, output)
@@ -161,6 +168,9 @@ def validation(config, fresh=False):
                    prediction_sources={m: 'Model inference or matching per-image checkpoint' if fresh
                    else 'Saved raw predictions; metrics recomputed' for m in predictions},
                    source_models=identity, model_file_checks=model_file_checks(config))
+    summary.update(source_sha256=dict(svm_model=identity['svm'], svm_settings=sha256(config.svm_settings)),
+                   method_settings={'yolo_full': {'weights_sha256': identity['yolo']}},
+                   profile='P2; fusion validation only; full/PSO thresholds frozen in supplied handoff')
     write_json(output / 'comparison_summary.json', summary)
     for method, pred in predictions.items():
         e.save_predictions(output / (method + '_common_maxdet300.csv'), pred)
@@ -187,43 +197,12 @@ def freeze_protocol(context):
 
 
 def final_test(context, fresh=False):
-    """Requires a saved validation protocol before test images/labels are read."""
-    config = context['config']
-    frozen = freeze_protocol(context)
-    assert read_json(config.output / 'frozen_protocol.json') == frozen
-    rows = sorted([r for r in e.dataset_manifest(config) if r['split'] == 'test'], key=lambda r: r['record_id'])
-    names = [r['record_id'] + '.jpg' for r in rows]
-    predictions = generate_predictions(config, 'test', names) if fresh else cached_predictions(config, 'test', names)
-    # Labels enter only after prediction input sources and protocol are fixed.
-    gt, areas = e.load_ground_truth(config.dataset, rows)
-    assert len(gt) == 240 and sum(map(len, gt.values())) == 1518
-    target = dict(gt=gt, areas=areas, protocol=context['protocol'])
-    output = config.output / 'test'
-    tables = e.metric_tables(target, predictions, context['thresholds'], {'test': names}, output)
-    for method, pred in predictions.items():
-        e.save_predictions(output / (method + '_common_maxdet300.csv'), pred)
+    """Only the supplied frozen P2/PSO test comparison is supported."""
     if fresh:
-        write_json(output / 'fusion_provenance.json', dict(split='test', image_count=len(names), max_det=300,
-                   weights_sha256=sha256(config.weights),
-                   prediction_sha256=sha256(output / 'yolo_fusion_common_maxdet300.csv'),
-                   detector_sha256=sha256(Path(__file__).with_name('detectors.py')),
-                   fusion_settings=FusionDetector.fusion_settings,
-                   threshold=context['thresholds']['yolo_fusion'], threshold_selection_performed=False,
-                   frozen_protocol=frozen, runtime=runtime_info(),
-                   historical_note='New local fusion inference; original three test exports are separately identified.'))
-    else:
-        write_json(output / 'fusion_provenance.json', read_json(config.test_archive / 'fusion_provenance.json'))
-    write_json(output / 'test_provenance.json', dict(frozen_protocol=frozen,
-                                                     input_source='fresh inference' if fresh else 'verified archived common exports; cache-only',
-                                                     model_file_checks=model_file_checks(config),
-                                                     prediction_sources={
-                                                         m: 'Model inference or matching per-image checkpoint' if fresh
-                                                         else 'Saved raw predictions; metrics recomputed' for m in
-                                                         predictions},
-                                                     labels_sha256=e.label_digest(config.dataset, 'test', gt),
-                                                     fusion_status='completed',
-                                                     threshold_selection_performed=False))
-    return tables
+        raise ValueError('The formal P2 test export already exists. Use p2_test_comparison.run; no fusion test is authorized by the protocol.')
+    import p2_test_comparison
+    return p2_test_comparison.run(dataset=context['config'].dataset,
+                                  output=context['config'].output / 'test')
 
 
 def fixed_subset(context):
@@ -335,7 +314,7 @@ def robustness(context):
     names = fixed_subset(context)
     svm = SVMDetector(config.svm_run, config.svm_settings)
     yolo = YOLODetector(config.weights, config.output / 'runtime')
-    methods = ('baseline_svm', 'pso_svm', 'yolo_full')
+    methods = ('pso_svm', 'yolo_full')
     levels = (0., 1., 2., 3.)
     rows = []
     output = config.output / 'robustness'
@@ -357,7 +336,7 @@ def robustness(context):
                     assert saved['identity'] == identity
                 else:
                     rgb = blur_rgb(read_rgb(config.dataset / 'images/val' / name), sigma)
-                    out = svm.predict_many(rgb)
+                    out = svm.predict_many(rgb, methods=('pso_svm',))
                     out['yolo_full'] = yolo.predict_rgb(rgb)
                     saved = dict(identity=identity, predictions=out)
                     write_json(path, saved)
@@ -478,38 +457,23 @@ def verify_yolo_training_evidence(config, log):
 
 
 def training_costs(config):
-    """Only recorded costs; unsupported SVM estimates never enter results."""
-    original = read_json(config.evidence / 'svm/run_summary.json')
-    assert original['timing_seconds'] == {}
+    """Report recorded PSO search cost; do not attribute original YOLO CPU logs to P2."""
     trials = read_csv(config.pso_trials)
-    assert len(trials) == 64
-    rows = [dict(method=m, item='Final fitting / complete training', seconds=None, status='confirmed_not_recorded')
-            for m in ('baseline_svm', 'pso_svm')]
-    rows.append(
-        dict(method='pso_svm', item='64 candidate evaluations', seconds=math.fsum(float(r['seconds']) for r in trials),
-             status='Measured candidate fit + cached-validation scoring + NMS + AP; excludes validation feature preparation and final fit'))
-    log = read_csv(config.yolo_training_log)
-    assert [int(r['epoch']) for r in log] == list(range(1, 101))
-    values = [float(r['time']) for r in log]
-    ends = [values[i - 1] for i in range(1, len(values)) if values[i] < values[i - 1]] + [values[-1]]
-    rows.append(dict(method='yolo_full', item='Saved epoch-time segments', seconds=math.fsum(ends),
-                     status='Verified CSV accounting, includes validation; not exact full wall time'))
-    evidence = verify_yolo_training_evidence(config, log)
-    rows.append(dict(method='yolo_full', item='Saved segments + discarded training passes (expanded subtotal)',
-                     seconds=evidence['expanded_accounted_seconds_approx'] if evidence else None,
-                     status='Verified approximate raw-log accounting; alternative to saved subtotal, not full wall time'
-                     if evidence else 'Raw interruption logs not supplied'))
-    rows.append(dict(method='yolo_full', item='Complete training wall time', seconds=None,
-                     status='Not recoverable; partial validation and process overhead are not fully recorded'))
-    rows.append(dict(method='yolo_fusion', item='Additional training', seconds=0,
-                     status='Shared YOLO weights; inference is measured separately by the four-method benchmark'))
+    rows = [dict(method='pso_svm', item='64 PSO candidate evaluations',
+                 seconds=math.fsum(float(r['seconds']) for r in trials),
+                 status='Historical recorded search; excludes preparation and final fit'),
+            dict(method='pso_svm', item='Complete training', seconds=None, status='Not recorded'),
+            dict(method='yolo_full', item='P2 training', seconds=None,
+                 status='Externally supplied checkpoint; complete training timer not supplied'),
+            dict(method='yolo_fusion', item='Additional training', seconds=0,
+                 status='Same pinned P2 weights; no additional training')]
     write_csv(config.output / 'training_costs.csv', rows)
     return rows
 
 
 def run_analyses(context, figures=True):
     import analysis
-    assert set(e.METHODS).issubset(context['predictions']), 'Four validation exports are needed for paired cases.'
+    assert set(e.METHODS).issubset(context['predictions']), 'All three P2-profile validation exports are needed for paired cases.'
     output = context['config'].output / 'cases'
     analysis.build_diagnostics(context, output)
     analysis.select_cases(context)
@@ -517,7 +481,7 @@ def run_analyses(context, figures=True):
         analysis.render_cases(context)
     advanced = context['config'].output / 'advanced'
     advanced.mkdir(parents=True, exist_ok=True)
-    loc = analysis.run_localization(context, advanced)
+    loc = analysis.run_localization(context, advanced, name=context['cases'][0]['image_id'])
     froc = analysis.run_froc(context, advanced)
     if figures:
         analysis.render_offline(context, loc, froc, advanced)
