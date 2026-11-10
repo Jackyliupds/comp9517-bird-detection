@@ -1,0 +1,33 @@
+{
+  "image_count": 240,
+  "gt_count": 1518,
+  "image_ids_sha256": "c65d98ae32d6a925657e53f0f04cbcf0d0b5c8ad5a88d80e6d34274cd81d16cc",
+  "image_ids_match_official": true,
+  "pso_predictions_and_manifest_hash_verified": true,
+  "pso_model_sha256": "ee694fd4af0fc2607492dbb38f1d942b077861d8afb51123d3bad6738b563b99",
+  "image_and_label_hashes_verified": 240,
+  "pso_threshold": 0.9974829759840524,
+  "p2_threshold": 0.25,
+  "p2_weights_sha256": "06e38ef3f99ac8f6ff626d6c0cd683173be93d7ea7917d032427c3637c2948a8",
+  "shared_matching_iou": 0.5,
+  "ap_points": 101,
+  "shared_max_detections": 300,
+  "small_definition": "bbox pixel area < 256",
+  "pso_prediction_rows": 72000,
+  "inference_device": "cpu",
+  "torch_threads": 4,
+  "versions": {
+    "ultralytics": "8.4.190",
+    "torch": "2.14.1",
+    "torchvision": "0.29.1",
+    "opencv-python": "5.0.0.93",
+    "numpy": "2.5.3",
+    "threadpoolctl": "3.7.0"
+  },
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "executable": "/Users/jacky/PyCharmMiscProject/comp9517/.venv/bin/python",
+  "p2_test_inference_started": false,
+  "training_performed": false,
+  "threshold_selection_performed": false,
+  "note": "P2 will run once locally on CPU. This is accuracy evaluation, not a matched latency benchmark. Historical PSO-SVM test results were previously exposed."
+}

@@ -4,7 +4,7 @@
 
 This private course-project repository compares four detection pipelines on the **Beach Bird Detection Dataset v1.0** using a shared evaluation protocol. It includes training and inference code, the original input materials, saved predictions, quantitative comparisons, inference benchmarks, and representative success and failure cases.
 
-Further development experiments investigate density-gated fusion, Gaussian-blur robustness, and the mechanisms behind selected failures. Their results are reported separately from the main four-method test comparison.
+A separate frozen final comparison evaluates YOLO11n + P2 against HOG + PSO-SVM. Further development experiments investigate density-gated fusion, Gaussian-blur robustness, and selected failures using the original YOLO checkpoint. These experiments retain separate protocols.
 
 **Start here:** [Main experiment notebook](useful_code/bird_detection_experiments.ipynb) · [Detailed reproduction guide](useful_code/README.md) · [Executed code audit](verification/code_audit_latest.ipynb)
 
@@ -43,7 +43,7 @@ Implementation: [detectors.py](useful_code/detectors.py). Original-source proven
 ```text
 comp9517-bird-detection/
 ├── useful_code/                         # Current source and reproduction package
-│   ├── bird_detection_experiments.ipynb # Main entry point: Workflows C-K
+│   ├── bird_detection_experiments.ipynb # Main entry point: Workflows C-L
 │   ├── svm_training.ipynb               # Explicit SVM/PSO training entry point
 │   ├── common.py                       # Paths, configuration, I/O, and hashes
 │   ├── detectors.py                    # Shared classical and YOLO detectors
@@ -172,10 +172,31 @@ Fusion configuration is copied per detector instance. Every entry in `fusion_set
 | **I** | Gate stability and fixed-rule blur robustness | Group bootstrap, cutoff sensitivity, blur metrics, routing diagnostics |
 | **J** | Exact merge-NMS attribution for image 1497 | Candidate fates, actual suppressor pairs, and diagnostic interventions |
 | **K** | Representative strong-blur failures | Lost-TP categories, three selected cases, and routing-only comparisons |
+| **L** | Frozen P2 versus PSO-SVM final test | Verified saved-export rescoring, final table, PR curves and small-target comparison |
 
 ## Main Results
 
-### Validation development comparison
+### Frozen P2 versus HOG + PSO-SVM final test
+
+The final two-method comparison uses **240 official test images and 1,518 annotated birds**. P2 was exported once using the supplied checkpoint and frozen full-image settings on the local CPU. Archived PSO-SVM predictions were reused after verifying the model identity, image IDs, prediction hashes, image/label hashes and frozen protocol.
+
+| Method | AP50 | Precision | Recall | F1 | TP | FP | FN |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| YOLO11n + P2 | **86.17%** | **78.80%** | **82.74%** | **80.72%** | **1,256** | **338** | **262** |
+| HOG + PSO-SVM | 3.48% | 9.31% | 5.93% | 7.24% | 90 | 877 | 1,428 |
+
+Both rows use the same score-first matching at IoU ≥0.5, 101-point AP50 and top-300 cap. Operating thresholds remain P2 confidence **0.25**, fixed during validation, and PSO-SVM margin **0.9974829759840524**, selected by its archived validation calibration. These are different threshold-selection procedures and score scales. No test-set tuning was performed.
+
+Small targets in this comparison have **box area <256 pixel²**: P2 detects **19/48 (39.58%)**, PSO-SVM **0/48**. This differs from the training-area tertiles used by the original comparison and H–K. No matched latency comparison is claimed. Historical PSO-SVM test results had already been exposed; the test set is not described as previously untouched.
+
+![P2 versus PSO-SVM final test](results/p2_pso_final_test_2026-11-10/p2_pso_test_comparison.png)
+
+[Recorded results and reproduction](results/p2_pso_final_test_2026-11-10/README.md) · [CSV table](results/p2_pso_final_test_2026-11-10/final_comparison.csv) · [Raw P2 predictions and identities](useful_code/predictions/p2_test/) · [Verification checks](verification/p2_pso_test_checks.json)
+
+Workflow **L** verifies and rescores these saved exports and generates PNG/SVG figures. It requires the official external dataset but no model files and never runs inference. The original four-method results and H–K below retain their original checkpoints and protocols.
+
+
+### Original four-method validation comparison
 
 The following AP50 values use the **203-image comparison cohort** and the original saved four-method validation predictions.
 
@@ -188,7 +209,7 @@ The following AP50 values use the **203-image comparison cohort** and the origin
 
 [Validation metric snapshot](verification/metrics/validation_overall_metrics.csv) includes both the 291-image and 203-image cohorts.
 
-### Final test comparison
+### Original four-method final test comparison
 
 The following results use **240 test images and 1,518 annotated birds**. Precision, Recall, and F1 use the original frozen per-method thresholds.
 
@@ -283,6 +304,8 @@ Across all 48 images, restoring clean routing adds four TP and eight FP while po
 Evidence: [strong-blur case analysis](useful_code/evidence/strong_blur_cases/) and [saved blur branches](useful_code/predictions/adaptive_blur/).
 
 ## Verification and Reproducibility
+
+The original integrated audit below predates Workflow L. The new P2/PSO stage has a separate [focused verification record](verification/p2_pso_test_checks.json); its metrics and plot were reproduced in the notebook without model inference.
 
 The latest integrated audit ran the **12 main code cells in sequence**, in a new kernel and an empty output directory, with model locations deliberately unavailable. It reproduced eight validation rows, four test rows, figures, and Workflows H-K using the external dataset and packaged numerical artifacts.
 

@@ -1,0 +1,6 @@
+{
+  "started_at": "2026-11-10T15:30:35+1100",
+  "device": "cpu",
+  "config_sha256": "25816d66f679ef9b1ad718f7a3faa6900f451785e9d5e23338ed9f1cdda36314",
+  "weights_sha256": "06e38ef3f99ac8f6ff626d6c0cd683173be93d7ea7917d032427c3637c2948a8"
+}

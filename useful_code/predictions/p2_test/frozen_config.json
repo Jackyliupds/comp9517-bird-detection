@@ -1,0 +1,6 @@
+{
+  "ultralytics_version": "8.4.190",
+  "weights_sha256": "06e38ef3f99ac8f6ff626d6c0cd683173be93d7ea7917d032427c3637c2948a8",
+  "predict": {"imgsz": 512, "conf": 0.001, "iou": 0.7, "max_det": 1000, "rect": true, "verbose": false},
+  "evaluation": {"matching_iou": 0.5, "operating_confidence": 0.25, "shared_max_detections": 300}
+}

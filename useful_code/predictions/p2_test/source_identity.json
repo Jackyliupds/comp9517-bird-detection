@@ -1,0 +1,28 @@
+{
+  "dataset_manifest_sha256": "40170f6f2af48e8e75bc928ffcee254596080c47e5e00bbf08cd02e7cd91f830",
+  "image_ids_sha256": "c65d98ae32d6a925657e53f0f04cbcf0d0b5c8ad5a88d80e6d34274cd81d16cc",
+  "evaluator_sha256": "c36e13f609d8b48438f0790d363d5141be498058f9cdc5459272e5003ee01674",
+  "pso_archive_sha256": {
+    "pso_svm_common_maxdet300.csv": "d1e3dbb9e4b547768ca4f82da0d8cfc3357db5ff819e21a6b82db18861c260bb",
+    "canonical_test_manifest.csv": "78d46a008c275e0c052bdf96294330374632db045d51195da1a5cbad1435d835",
+    "frozen_test_protocol.json": "8f8d1476bbaa04c20208f4c3d65f6fa503ac2e8669a25b02e31d8ec245814411",
+    "four_method_test_provenance.json": "76c9f1a412e666b9734f70ce42cbfbd1587e28c3025eaebf07fd7c563718f897"
+  },
+  "thresholds": {
+    "P2": 0.25,
+    "PSO-SVM": 0.9974829759840524
+  },
+  "model_sha256": {
+    "P2": "06e38ef3f99ac8f6ff626d6c0cd683173be93d7ea7917d032427c3637c2948a8",
+    "PSO-SVM": "ee694fd4af0fc2607492dbb38f1d942b077861d8afb51123d3bad6738b563b99"
+  },
+  "inference_device": "cpu",
+  "small_definition": "pixel box area < 256",
+  "threshold_selection": {
+    "P2": "Fixed 0.25 during validation; no maximum-F1 sweep",
+    "PSO-SVM": "Archived maximum-F1 validation calibration margin"
+  },
+  "historical_pso_test_exposure": true,
+  "matched_latency_measured": false,
+  "note": "Separate final two-method comparison; original four-method and H-K artifacts remain unchanged."
+}

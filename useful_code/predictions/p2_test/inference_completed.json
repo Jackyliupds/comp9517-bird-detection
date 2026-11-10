@@ -1,0 +1,8 @@
+{
+  "completed_at": "2026-11-10T15:30:43+1100",
+  "wall_seconds": 7.0296057910018135,
+  "device": "cpu",
+  "predictions_sha256": "be7b0538bf87ecdc4809142c4779479dfb919c58e748694a889b9a0151951ec8",
+  "image_manifest_sha256": "c65d98ae32d6a925657e53f0f04cbcf0d0b5c8ad5a88d80e6d34274cd81d16cc",
+  "note": "Export wall time includes model setup and writes. It is not a comparable latency benchmark."
+}
