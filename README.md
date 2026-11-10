@@ -1,5 +1,87 @@
 # COMP9517 Bird Detection
 
+## Start here if you are new to the project
+
+This project finds birds in photos. A detector returns a rectangle around each likely bird and a score for that rectangle. Start with one image, then use the experiment notebook to score a whole set of images.
+
+### 1. Get the files and install Python packages
+
+Accept the GitHub collaborator invitation and sign in. In a terminal, run:
+
+```bash
+git clone https://github.com/Jackyliupds/comp9517-bird-detection.git
+cd comp9517-bird-detection
+python3.14 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r useful_code/requirements.txt
+python -m pip check
+```
+
+The pinned environment was verified on macOS ARM64 with Python 3.14.2. In Windows PowerShell, use `py -3.14 -m venv .venv` and `.\.venv\Scripts\Activate.ps1` in place of the two environment commands. Package availability can differ by platform. For the notebooks, open the repository in VS Code with the Python and Jupyter extensions and select the `.venv` Python interpreter as the kernel.
+
+### 2. Locate the dataset and model files
+
+Open `input_materials/Beach Bird Detection Dataset v1.0/`. It should contain `dataset_manifest.csv`, plus `images/` and `labels/`, each with `train/`, `val/` and `test/` subfolders. The private repository supplies these files. If you received the source-only ZIP, get the original input folder from the project team and keep the same layout. The manifest identifies the official splits. The label files tell the evaluator where the birds actually are.
+
+For fresh prediction with the original models, check for these files inside `input_materials/`:
+
+- `YOLO_validation_handoff_maxdet1000_20261028/best.pt` for YOLO11n and tile fusion.
+- `pso_svm_outputs/full_812ca0e0576d/models_LOCAL_ONLY.joblib` and `frozen_settings.json` from the same SVM run. The settings file is also packaged under `useful_code/configs/svm/` for replay.
+
+The example below only needs the YOLO weights and one image. If your files are elsewhere, pass explicit paths to `Config` in the notebook setup cell. See the [input layout and path overrides](useful_code/README.md).
+
+### 3. Draw your first prediction
+
+From the repository root, run `cd useful_code` and then `python`. Paste these lines at the Python prompt. The example picks the first validation JPEG, draws boxes with scores of at least 0.25, and writes the result outside the source folder.
+
+```python
+from PIL import Image, ImageDraw
+from common import Config
+from detectors import YOLODetector
+
+cfg = Config()
+image_path = sorted((cfg.dataset / 'images' / 'val').glob('*.jpg'))[0]
+detector = YOLODetector(cfg.weights, cfg.output / 'runtime')
+image = Image.open(image_path).convert('RGB')
+draw = ImageDraw.Draw(image)
+for prediction in detector.predict_file(image_path):
+    if prediction['score'] >= 0.25:
+        draw.rectangle(prediction['box'], outline='red', width=2)
+
+output = cfg.output / 'first_prediction.png'
+output.parent.mkdir(parents=True, exist_ok=True)
+image.save(output)
+print(output)
+```
+
+Open the printed path. It defaults to `outputs_clean/first_prediction.png` at the repository root. A photo can have zero boxes at the example threshold. The threshold here is for display. The main experiment uses its own calibrated thresholds. Enter `exit()` to leave Python.
+
+### 4. Train from the supplied code
+
+- **YOLO11n**. From `useful_code/`, run `python train_pretrained.py` to check the dataset and print the configuration. For a one-epoch demonstration, start `python` in that directory and run the snippet below. It uses the training and validation splits and writes a separate demo run.
+- **Full YOLO11n reproduction**. Run `python train_pretrained.py --train`. The original preset uses CPU, 512-pixel inputs and up to 100 epochs. On the first run, Ultralytics can download the initial pretrained weights. If you already have the official `yolo11n.pt`, add `--weights /path/to/yolo11n.pt`. After training, find `results.csv`, `execution.json` and `weights/best.pt` under `outputs_clean/yolo_training/<timestamp>/model/`.
+- **HOG + SVM and PSO-SVM**. Open [svm_training.ipynb](useful_code/svm_training.ipynb), select the project kernel, and read the configuration cell. Set `TRAIN_SVM = True` to start training. Use the quick preset for a smoke check or the full preset for the main evaluation protocol. Run the cells in order. The notebook writes the trained model bundle and `frozen_settings.json` under `outputs_clean/svm_training/`.
+- **Tile fusion**. The original fusion pipeline uses the same trained YOLO11n weights. It runs prediction on the whole image and on overlapping crops, then combines the boxes. Its entry point is `FusionDetector` in [detectors.py](useful_code/detectors.py).
+
+```python
+from common import Config
+from train_pretrained import TRAIN_ARGS, train
+
+TRAIN_ARGS.update(epochs=1, close_mosaic=0)
+print(train(Config(output='../outputs_demo')))
+```
+
+The demo prints the run directory after the first epoch completes. Open the `results.csv` there to see the recorded loss and validation metrics. Run full training from a new terminal process so it uses the original preset.
+
+### 5. Reproduce the metrics and find the output
+
+Open [bird_detection_experiments.ipynb](useful_code/bird_detection_experiments.ipynb) and run the setup and Workflow C cells in order. With `FRESH_VALIDATION = False`, the notebook reads the saved predictions and scores them against the dataset labels. This route reproduces the metrics without loading the trained models. Find `overall_metrics.csv` in the validation output folder under `outputs_clean/`. AP50 summarizes how well ranked boxes match the labeled birds. Precision and recall describe false alarms and missed birds at the chosen score threshold.
+
+For the archived final test comparison, set `RUN_FINAL_TEST = True` and `FRESH_TEST = False` in the setup switches, rerun the setup and validation first, then run Workflow G. Its score table is `outputs_clean/test/overall_metrics.csv`. For newly trained models, use the new SVM run directory and YOLO `weights/` directory in `Config`, choose a fresh output directory, and enable `FRESH_VALIDATION` before freezing settings. Use `RUN_FINAL_TEST = True` and `FRESH_TEST = True` only when ready to generate fresh predictions for the final comparison. See the [full reproduction guide](useful_code/README.md) for the exact path overrides.
+
+The P2 follow-up has its own configuration and exporter on the [YOLO validation branch](https://github.com/Jackyliupds/comp9517-bird-detection/tree/yolo-validation-followup). Use that package for the P2 checkpoint. The training and notebook commands above reproduce the original four-method workflow.
+
+
 **Bird localization with classical machine learning, pretrained YOLO, and full-image plus tiled inference.**
 
 This private course-project repository compares four detection pipelines on the **Beach Bird Detection Dataset v1.0** using a shared evaluation protocol. It includes training and inference code, the original input materials, saved predictions, quantitative comparisons, inference benchmarks, and representative success and failure cases.
