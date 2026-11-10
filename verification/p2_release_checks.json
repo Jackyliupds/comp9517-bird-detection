@@ -1,0 +1,25 @@
+{
+  "p2_sha256": "06e38ef3f99ac8f6ff626d6c0cd683173be93d7ea7917d032427c3637c2948a8",
+  "main_methods": [
+    "pso_svm",
+    "yolo_full",
+    "yolo_fusion"
+  ],
+  "validation_images": 291,
+  "comparison_images": 203,
+  "calibration_images": 64,
+  "blur_images": 48,
+  "test_images": 240,
+  "all_active_analyses_use_p2": true,
+  "detection_head_strides": [
+    4.0,
+    8.0,
+    16.0,
+    32.0
+  ],
+  "no_rbf_svm_in_active_comparison": true,
+  "matched_timing_identity_and_reproduction_verified": true,
+  "formal_test_frozen_metrics_reproduced": true,
+  "fusion_and_adaptive_test_evaluated": false,
+  "shared_ap_and_matching_unchanged": true
+}

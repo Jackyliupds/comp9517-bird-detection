@@ -1,0 +1,30 @@
+{
+  "current_reference": {
+    "image_count": 48,
+    "gt_count": 586,
+    "evaluated_predictions": 4742,
+    "ap50": 0.8481467540809188,
+    "threshold": 0.3758827745914459,
+    "tp": 462,
+    "fp": 71,
+    "fn": 124,
+    "precision": 0.8667917448405253,
+    "recall": 0.78839590443686,
+    "f1": 0.8257372654155496
+  },
+  "historical_export": {
+    "image_count": 48,
+    "gt_count": 586,
+    "evaluated_predictions": 4742,
+    "ap50": 0.8481467540809188,
+    "threshold": 0.3758827745914459,
+    "tp": 462,
+    "fp": 71,
+    "fn": 124,
+    "precision": 0.8667917448405253,
+    "recall": 0.78839590443686,
+    "f1": 0.8257372654155496
+  },
+  "threshold_changed": false,
+  "note": "Fusion checks test repeatability against untimed current inference; historical differences are retained."
+}

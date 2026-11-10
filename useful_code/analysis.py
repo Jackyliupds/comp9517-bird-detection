@@ -14,7 +14,7 @@ LABELS = evaluation.LABELS
 FP_CATEGORIES = ('empty_supplied_gt', 'overlap_below_0.1', 'partial_overlap_0.1_to_0.5', 'overlap_ge_0.5_unmatched')
 FN_CATEGORIES = ('no_close_retained_candidate', 'retained_localization_gap', 'below_operating_threshold',
                  'competition_at_operating_threshold')
-COLORS = dict(zip(METHODS, ('#64748B', '#A66B15', '#2563EB', '#0F8A75')))
+COLORS = dict(zip(METHODS, ('#A66B15', '#2563EB', '#0F8A75')))
 IOU_SWEEP = (.3, .4, .45, .5, .55, .6, .7)
 FP_BUDGETS = (0., .1, .25, .5, 1., 2., 5.)
 
@@ -143,7 +143,9 @@ def select_cases(context):
     def add_case(key, title, rule, eligible, rank):
         candidates = sorted([name for name in pool if eligible(name)], key=lambda n: (*rank(n), n))
         available = [n for n in candidates if n not in used]
-        assert available, 'No unused eligible image for case: ' + key
+        if not available:
+            print('No P2 validation example satisfies case:', key)
+            return
         chosen = available[0]
         for position, name in enumerate(candidates, 1):
             candidate_rows.append(dict(case=key, image_id=name, rank=position,
@@ -157,10 +159,10 @@ def select_cases(context):
         cases.append(case)
 
     add_case('classical_success', 'Best classical-detector example',
-             'GT >= 3; highest max(SVM F1, PSO-SVM F1), then most classical TP, then fewest classical FP',
-             lambda n: len(gt[n]) >= 3 and max(index[k, n]['tp'] for k in METHODS[:2]) > 0,
-             lambda n: (-max(index[k, n]['f1'] for k in METHODS[:2]),
-                        -sum(index[k, n]['tp'] for k in METHODS[:2]), sum(index[k, n]['fp'] for k in METHODS[:2])))
+             'GT >= 3; highest PSO-SVM F1, then most classical TP, then fewest classical FP',
+             lambda n: len(gt[n]) >= 3 and max(index[k, n]['tp'] for k in ('pso_svm',)) > 0,
+             lambda n: (-max(index[k, n]['f1'] for k in ('pso_svm',)),
+                        -sum(index[k, n]['tp'] for k in ('pso_svm',)), sum(index[k, n]['fp'] for k in ('pso_svm',))))
     add_case('small_target_gain', 'Small-target recovery with fusion',
              'Positive fusion-minus-full small-TP gain; largest gain, then largest total TP gain, then smallest FP increase',
              lambda n: index['yolo_fusion', n]['small_tp'] > index['yolo_full', n]['small_tp'],
@@ -181,14 +183,14 @@ def select_cases(context):
     add_case('empty_gt_false_detections', 'Empty supplied annotation: false detections',
              'GT=0 and at least one selected detection; most combined SVM FP, then most combined YOLO FP',
              lambda n: not gt[n] and sum(index[k, n]['fp'] for k in METHODS) > 0,
-             lambda n: (-sum(index[k, n]['fp'] for k in METHODS[:2]), -sum(index[k, n]['fp'] for k in METHODS[2:])))
+             lambda n: (-sum(index[k, n]['fp'] for k in ('pso_svm',)), -sum(index[k, n]['fp'] for k in ('yolo_full', 'yolo_fusion'))))
     flagged = 'beach_bird_1435.jpg'
     assert flagged in gt and len(gt[flagged]) == 0 and flagged not in used
     cases.append(dict(case='annotation_audit', title='Previously flagged annotation anomaly', image_id=flagged,
                       selection_rule='Fixed previously flagged empty-label image; no new performance-based selection',
                       selection_pool='Separate annotation audit (outside the 203-image comparison cohort)',
                       comparison_eligible=flagged in pool, eligible_candidates=1))
-    assert not cases[-1]['comparison_eligible'] and len({c['image_id'] for c in cases}) == 6
+    assert not cases[-1]['comparison_eligible'] and len({c['image_id'] for c in cases}) == len(cases)
     selected_rows, selected_gt, selected_detections = [], [], []
     for case in cases:
         name = case['image_id']
@@ -216,7 +218,7 @@ def select_cases(context):
     evaluation.write_csv(output / 'selected_gt_diagnostics.csv', selected_gt)
     evaluation.write_csv(output / 'selected_detection_diagnostics.csv', selected_detections)
     context['cases'] = cases
-    print('Selected six distinct images: five metric-selected comparison examples plus one annotation audit.',
+    print('Selected distinct P2-profile images: five metric-selected comparison examples plus one annotation audit.',
           flush=True)
     for case in cases:
         print(case['case'], case['image_id'], 'GT:', case['gt_count'],
@@ -263,9 +265,11 @@ def render_case(context, case, roi=None):
     gt = context['gt'][name]
     colors = dict(gt='#37A5FF', tp='#00D084', fp='#FFB020', fn='#F43F5E', focus='#F0ABFC')
     with plt.rc_context({'font.size': 10}):
-        fig, axes = plt.subplots(2, 3, figsize=(16, 11), layout='constrained')
-        panels = list(axes.flat)
-        for ax in panels[:5]:
+        fig = plt.figure(figsize=(15, 10), layout='constrained')
+        grid = fig.add_gridspec(2, 3, width_ratios=(1, 1, .82))
+        panels = [fig.add_subplot(grid[r, c]) for r, c in ((0, 0), (0, 1), (1, 0), (1, 1))]
+        panels.append(fig.add_subplot(grid[:, 2]))
+        for ax in panels[:4]:
             ax.imshow(image, interpolation='nearest')
             ax.set_axis_off()
             ax.set_aspect('equal')
@@ -291,7 +295,7 @@ def render_case(context, case, roi=None):
         panels[0].set_title(
             f'Supplied GT: {len(gt)} birds' + (f" | focus GT {case['focus_gt']}" if roi is not None else ''),
             fontsize=12)
-        for ax, method in zip(panels[1:5], METHODS):
+        for ax, method in zip(panels[1:4], METHODS):
             row = context['image_index'][method, name]
             matched = {d['matched_gt'] for d in context['operating'][method][name] if d['status'] == 'tp'}
             for j, values in enumerate(gt):
@@ -302,7 +306,7 @@ def render_case(context, case, roi=None):
             ax.set_title(
                 LABELS[method] + f"\nImage TP/FP/FN = {row['tp']}/{row['fp']}/{row['fn']} | t={row['threshold']:.6f}",
                 fontsize=11)
-        legend_ax = panels[5]
+        legend_ax = panels[4]
         legend_ax.set_axis_off()
         legend_ax.legend(
             handles=[Line2D([0], [0], color=colors[k], linewidth=2, linestyle='--' if k == 'fn' else '-', label=label)
@@ -315,7 +319,7 @@ def render_case(context, case, roi=None):
                 'Fusion - full image:', f"TP {case['fusion_tp_change']:+d} | FP {case['fusion_fp_change']:+d}",
                 f"New GT matches: {len(case['fusion_new_gt'])}", f"Lost GT matches: {len(case['fusion_lost_gt'])}"]
         if roi is not None:
-            text += ['', 'Same pixel crop for all five image panels.',
+            text += ['', 'Same pixel crop for all four image panels.',
                      'Crop is display-only; no re-evaluation or inference.']
         if not gt:
             text += ['', 'Empty supplied GT is not proof of no visible birds.',
@@ -340,7 +344,7 @@ def render_cases(context):
             case['roi_xyxy'] = crop_region(context, case)
             case['zoom_figure'] = render_case(context, case, case['roi_xyxy'])
     write_json(context['output'] / 'selected_cases.json', context['cases'])
-    print('Rendered six full-image comparisons and three shared-region enlargements (PNG and SVG).', flush=True)
+    print('Rendered selected P2 comparisons and shared-region enlargements (PNG and SVG).', flush=True)
     return [c['figure'] for c in context['cases']]
 
 
@@ -349,13 +353,16 @@ def threshold_matches(gt, predictions, threshold, iou):
     return evaluation.match_predictions({'image': gt}, {'image': selected}, iou=iou)
 
 
-def run_localization(context, output, name='beach_bird_1497.jpg'):
+def run_localization(context, output, name=None):
+    if name is None:
+        name = next((c['image_id'] for c in context.get('cases', []) if c['case'] == 'fusion_regression'), None)
+        if name is None:
+            name = next(n for n in context['protocol']['cohorts']['comparison_excluding_svm_selection'] if context['gt'][n])
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
     assert name in context['protocol']['cohorts']['comparison_excluding_svm_selection']
     assert sha256(context['dataset'] / 'images/val' / name) == context['canonical'][name]['image_sha256']
     gt = context['gt'][name]
-    assert len(gt) == 4
     geometry, sweeps = [], []
     for key in METHODS:
         pred = context['predictions'][key][name]
@@ -397,8 +404,7 @@ def run_localization(context, output, name='beach_bird_1497.jpg'):
         fusion = context['saved_gt']['yolo_fusion', name, j]
         if full and not fusion:
             lost.append(j)
-    assert len(lost) == 3
-    analysis = dict(image_id=name, gt_count=4, geometry=geometry, iou_sweep=sweeps, full_only_gt=lost,
+    analysis = dict(image_id=name, gt_count=len(gt), geometry=geometry, iou_sweep=sweeps, full_only_gt=lost,
                     threshold_tuning_performed=False, original_primary_iou=.5,
                     geometry_note='Best candidate is selected independently per GT for diagnosis; it is not a new one-to-one assignment.',
                     interpretation='Inspect candidate extent and center relative to supplied annotation. Lower-IoU matches are sensitivity results, not replacement primary metrics.')
@@ -542,7 +548,7 @@ def render_comparison(tables, output, cohort='comparison_excluding_svm_selection
     axes[0, 1].set(xlim=(0, 1.02), ylim=(0, 1.02), xlabel='Recall', ylabel='Precision',
                    title='PR curves from the retained score ranking')
     axes[0, 1].legend(fontsize=8)
-    axes[1, 0].set_title('Target size groups fixed on training labels')
+    axes[1, 0].set_title('Fixed pixel-area groups: <256, 256–1024, >1024')
     axes[1, 1].set_title('Image density groups')
     split_label = 'Test' if cohort == 'test' else 'Validation'
     figure_stem = 'test_comparison' if cohort == 'test' else 'validation_comparison'
@@ -575,7 +581,7 @@ def render_size_comparison(tables, output, cohort='comparison_excluding_svm_sele
         ax.bar_label(bars, labels=[f'{v:.2%}' for v in values], padding=4, fontsize=9)
     ax.set(xticks=positions, xticklabels=[f'{g.title()} (GT={n:,})' for g, n in zip(groups, counts)],
            ylim=(0, 1.16), ylabel='Recall at frozen per-method thresholds',
-           title='Size boundaries fixed on training labels | IoU=0.5 | max300 per image')
+           title='Fixed pixel areas: <256, 256–1024, >1024 | IoU=0.5 | max300 per image')
     ax.yaxis.set_major_formatter(PercentFormatter(1))
     ax.set_yticks(np.arange(0, 1.01, .2))
     ax.legend(loc='upper left', ncols=2, fontsize=9)
@@ -637,13 +643,13 @@ def render_offline(context, localization, froc, output):
             axes[0].plot([r['matching_iou'] for r in rows], [r['tp'] for r in rows], marker='o', color=COLORS[key],
                          label=evaluation.LABELS[key])
         axes[0].axvline(.5, color='#111827', linestyle=':', label='Primary IoU=0.5')
-        axes[0].set(xlabel='Matching IoU (diagnostic sweep)', ylabel='TP out of 4 supplied GT', yticks=range(5),
-                    title='1497: matching sensitivity')
+        axes[0].set(xlabel='Matching IoU (diagnostic sweep)', ylabel='True positives', yticks=range(localization['gt_count'] + 1),
+                    title='P2 validation case: matching sensitivity')
         axes[0].legend(fontsize=8)
         for offset, key in ((-.18, 'yolo_full'), (.18, 'yolo_fusion')):
             rows = [r for r in localization['geometry'] if
                     r['method'] == key and r['candidate_policy'] == 'best_above_threshold']
-            axes[1].bar(np.arange(4) + offset, [r['area_ratio'] for r in rows], .35, color=COLORS[key],
+            axes[1].bar(np.arange(len(rows)) + offset, [r['area_ratio'] for r in rows], .35, color=COLORS[key],
                         label=evaluation.LABELS[key])
             axes[2].scatter([r['center_dx_gt_width'] for r in rows], [r['center_dy_gt_height'] for r in rows],
                             color=COLORS[key], label=evaluation.LABELS[key])
@@ -651,7 +657,7 @@ def render_offline(context, localization, froc, output):
                 axes[2].annotate(str(r['gt_index']), (r['center_dx_gt_width'], r['center_dy_gt_height']), fontsize=8,
                                  xytext=(3, 3), textcoords='offset points')
         axes[1].axhline(1, linestyle=':', color='#111827')
-        axes[1].set(xticks=range(4), xlabel='GT index', ylabel='Prediction area / GT area',
+        axes[1].set(xticks=range(localization['gt_count']), xlabel='GT index', ylabel='Prediction area / GT area',
                     title='Best above-threshold box per GT')
         axes[1].legend(fontsize=8)
         axes[2].axhline(0, color='#9CA3AF', linewidth=.8)
@@ -684,9 +690,9 @@ def render_offline(context, localization, froc, output):
                 details.append(('Full' if key == 'yolo_full' else 'Fusion') + f" IoU={row['iou']:.3f}")
             ax.set_title(f'GT {j}\n' + ' | '.join(details))
             ax.set_axis_off()
-        axes[0].legend(fontsize=9, loc='upper left')
+        np.atleast_1d(axes)[0].legend(fontsize=9, loc='upper left')
         fig.suptitle(
-            '1497 | identical pixels | GT blue, full-image candidate green, fusion candidate orange\nBest above-threshold candidate selected independently per GT for geometry inspection')
+            'P2 case | identical pixels | GT blue, full-image candidate green, fusion candidate orange\nBest above-threshold candidate selected independently per GT for geometry inspection')
         save(fig, 'localization_box_overlays')
 
         fig, axes = plt.subplots(1, 2, figsize=(13, 5), layout='constrained')

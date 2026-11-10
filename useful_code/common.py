@@ -74,13 +74,13 @@ class Config:
     def __post_init__(self):
         self.project = Path(self.project).resolve()
         self.inputs = Path(self.inputs or os.environ.get('COMP9517_INPUTS', self.project / 'input_materials')).resolve()
-        self.output = Path(self.output or os.environ.get('COMP9517_OUTPUTS', self.project / 'outputs_clean')).resolve()
+        self.output = Path(self.output or os.environ.get('COMP9517_OUTPUTS', self.project / 'outputs_clean/p2_revision')).resolve()
         self.configs = Path(self.configs or CODE_DIR / 'configs').resolve()
         self.evidence = Path(self.evidence or CODE_DIR / 'evidence').resolve()
         defaults = dict(dataset=self.inputs / 'Beach Bird Detection Dataset v1.0',
                         svm_run=self.inputs / 'pso_svm_outputs/full_812ca0e0576d',
-                        yolo_handoff=self.inputs / 'YOLO_validation_handoff_maxdet1000_20261028',
-                        validation_archive=CODE_DIR / 'predictions/validation',
+                        yolo_handoff=self.inputs / 'p2_model',
+                        validation_archive=CODE_DIR / 'predictions/p2_validation',
                         test_archive=CODE_DIR / 'predictions/test',
                         fusion_handoff=self.configs / 'fusion',
                         yolo_training_evidence=self.evidence / 'yolo')
@@ -111,9 +111,9 @@ class Config:
 
     def check_inputs(self, require_models=False, methods=None):
         """Check only selected detector inputs; omitted methods retain all-method checks."""
-        selected = ('baseline_svm', 'pso_svm', 'yolo_full', 'yolo_fusion') if methods is None else (
+        selected = ('pso_svm', 'yolo_full', 'yolo_fusion') if methods is None else (
             (methods,) if isinstance(methods, str) else tuple(methods))
-        known = {'baseline_svm', 'pso_svm', 'yolo_full', 'yolo_fusion'}
+        known = {'pso_svm', 'yolo_full', 'yolo_fusion'}
         if not selected or len(set(selected)) != len(selected) or set(selected) - known:
             raise ValueError(f'Select one or more distinct supported detector methods: {selected}')
         needs_svm = any(m in ('baseline_svm', 'pso_svm') for m in selected)

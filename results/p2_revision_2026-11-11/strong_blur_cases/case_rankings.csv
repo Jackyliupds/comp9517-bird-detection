@@ -1,0 +1,13 @@
+case,image_id,rank,ranking_values,excluded_as_prior_case,selected
+small_target_collapse,beach_bird_1373.jpg,1,"[-20, -32]",False,True
+small_target_collapse,beach_bird_1599.jpg,2,"[-7, -16]",False,False
+small_target_collapse,beach_bird_1604.jpg,3,"[-3, -19]",False,False
+small_target_collapse,beach_bird_1441.jpg,4,"[-1, -11]",False,False
+small_target_collapse,beach_bird_1393.jpg,5,"[-1, -10]",False,False
+routing_change_tp_benefit,beach_bird_1393.jpg,1,"[-11, 3]",False,True
+routing_change_tp_benefit,beach_bird_1390.jpg,2,"[-7, -1]",False,False
+routing_change_tp_benefit,beach_bird_1640.jpg,3,"[-2, 3]",False,False
+routing_change_ap_harm,beach_bird_1640.jpg,1,"[-8.25090576599875, -3]",False,True
+routing_change_ap_harm,beach_bird_1370.jpg,2,"[-3.6588249846243146, -1]",False,False
+routing_change_ap_harm,beach_bird_1554.jpg,3,"[-1.2449635429872874, 0]",False,False
+routing_change_ap_harm,beach_bird_1604.jpg,4,"[-0.6854531607006852, 0]",False,False

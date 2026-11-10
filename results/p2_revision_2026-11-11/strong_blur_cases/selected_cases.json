@@ -1,0 +1,91 @@
+[
+  {
+    "case": "small_target_collapse",
+    "image_id": "beach_bird_1373.jpg",
+    "gt_count": 53,
+    "small_gt": 31,
+    "clean_full_tp": 43,
+    "blur_full_tp": 11,
+    "clean_full_small_tp": 21,
+    "blur_full_small_tp": 1,
+    "clean_count": 63,
+    "blur_count": 22,
+    "route_changed": false,
+    "route_effect": null,
+    "roi": [
+      103,
+      66,
+      263,
+      226
+    ],
+    "eligible_candidates": 5
+  },
+  {
+    "case": "routing_change_tp_benefit",
+    "image_id": "beach_bird_1393.jpg",
+    "gt_count": 23,
+    "small_gt": 1,
+    "clean_full_tp": 17,
+    "blur_full_tp": 7,
+    "clean_full_small_tp": 1,
+    "blur_full_small_tp": 0,
+    "clean_count": 28,
+    "blur_count": 12,
+    "route_changed": true,
+    "route_effect": {
+      "image_id": "beach_bird_1393.jpg",
+      "clean_count": 28,
+      "blur_count": 12,
+      "clean_use_fusion": true,
+      "blur_use_fusion": false,
+      "delta_tp": 11,
+      "delta_fp": 3,
+      "delta_ap50_pp": 1.1628222301108493,
+      "adaptive_tp": 3,
+      "clean_route_tp": 14,
+      "adaptive_fp": 1,
+      "clean_route_fp": 4
+    },
+    "roi": [
+      352,
+      123,
+      512,
+      283
+    ],
+    "eligible_candidates": 3
+  },
+  {
+    "case": "routing_change_ap_harm",
+    "image_id": "beach_bird_1640.jpg",
+    "gt_count": 17,
+    "small_gt": 0,
+    "clean_full_tp": 15,
+    "blur_full_tp": 9,
+    "clean_full_small_tp": 0,
+    "blur_full_small_tp": 0,
+    "clean_count": 19,
+    "blur_count": 11,
+    "route_changed": true,
+    "route_effect": {
+      "image_id": "beach_bird_1640.jpg",
+      "clean_count": 19,
+      "blur_count": 11,
+      "clean_use_fusion": true,
+      "blur_use_fusion": false,
+      "delta_tp": 2,
+      "delta_fp": 3,
+      "delta_ap50_pp": -8.25090576599875,
+      "adaptive_tp": 4,
+      "clean_route_tp": 6,
+      "adaptive_fp": 0,
+      "clean_route_fp": 3
+    },
+    "roi": [
+      297,
+      285,
+      457,
+      445
+    ],
+    "eligible_candidates": 4
+  }
+]

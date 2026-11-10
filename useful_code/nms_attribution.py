@@ -13,8 +13,8 @@ from common import CODE_DIR, read_csv, read_json, sha256, write_csv, write_json
 from detectors import FusionDetector, YOLODetector, overlap_matrices, read_rgb
 import evaluation as e
 
-IMAGE = 'beach_bird_1497.jpg'
-ARCHIVE = CODE_DIR / 'evidence/nms_attribution_1497'
+IMAGE = None  # Selected from current P2 validation results, or restored from trace metadata.
+ARCHIVE = CODE_DIR / 'evidence/p2_nms_attribution'
 PLAN = dict(image_id=IMAGE, split='val', matching_iou=.5, merge_nms_iou=.5,
             common_max_det=300, native_max_det=1000,
             scope='Post-native-NMS candidates only; native NMS and raw network proposals are not attributed.',
@@ -49,7 +49,7 @@ def _capture(config, gt, thresholds):
     rgb = read_rgb(config.dataset / 'images/val' / IMAGE)
     calls = []
     with threadpool_limits(limits=1):
-        backend = YOLODetector(config.weights, config.output / 'runtime/nms_attribution_1497')
+        backend = YOLODetector(config.weights, config.output / 'runtime/nms_attribution')
 
         class Recorder:
             def predict(self, source, **settings):
@@ -71,6 +71,7 @@ def _capture(config, gt, thresholds):
                 native_calls=calls, actual_fusion=actual, reference_full=full,
                 native_settings=backend.settings, fusion_settings=FusionDetector.fusion_settings,
                 identity=dict(weights_sha256=expected,
+                              detection_head_strides=backend.model.model.stride.cpu().tolist(),
                               image_sha256=sha256(config.dataset / 'images/val' / IMAGE),
                               label_sha256=sha256(config.dataset / 'labels/val' / Path(IMAGE).with_suffix('.txt')),
                               detector_sha256=sha256(CODE_DIR / 'detectors.py'),
@@ -185,15 +186,35 @@ def _archived_predictions(config, method):
                    for r in rows], key=lambda p: -p['score'])[:300]
 
 
-def run(config, fresh=False, figures=True):
+def run(config, fresh=False, figures=True, context=None):
     """Fresh native capture or model-free replay of its packaged evidence."""
-    output = config.output / 'nms_attribution_1497'
+    global IMAGE, PLAN
+    if fresh:
+        assert context is not None, 'P2 case selection needs the validation context.'
+        pool = context['protocol']['cohorts']['comparison_excluding_svm_selection']
+        ranked = []
+        for name in pool:
+            if not 1 <= len(context['gt'][name]) <= 4:
+                continue
+            metrics = {m: e.evaluate({name: context['gt'][name]},
+                        {name: context['predictions'][m][name]}, context['thresholds'][m])[0]
+                       for m in ('yolo_full', 'yolo_fusion')}
+            loss = metrics['yolo_full']['tp'] - metrics['yolo_fusion']['tp']
+            ranked.append((-loss, metrics['yolo_full']['fp'] - metrics['yolo_fusion']['fp'], name))
+        assert ranked
+        IMAGE = min(ranked)[2]
+        PLAN = dict(PLAN, image_id=IMAGE,
+                    selection='Comparison cohort, 1..4 GT; greatest full-minus-fusion TP loss, then FP increase, then image ID')
+    else:
+        selected = read_json(ARCHIVE / 'selection.json')
+        IMAGE, PLAN = selected['image_id'], selected['plan']
+    output = config.output / 'nms_attribution'
     output.mkdir(parents=True, exist_ok=True)
     rows = [r for r in e.dataset_manifest(config) if r['record_id'] == Path(IMAGE).stem]
     assert len(rows) == 1 and rows[0]['split'] == 'val'
     truth, _ = e.load_ground_truth(config.dataset, rows)
     gt = truth[IMAGE]
-    assert len(gt) == 4
+    assert 1 <= len(gt) <= 4
     summary = read_json(config.validation_archive / 'comparison_summary.json')
     thresholds = {k: float(summary['thresholds'][k]) for k in ('yolo_full', 'yolo_fusion')}
     trace_path = output / 'native_trace.json' if fresh else ARCHIVE / 'native_trace.json'
@@ -216,6 +237,7 @@ def run(config, fresh=False, figures=True):
     detector_source['same_file'] = detector_source['recorded_sha256'] == detector_source['current_sha256']
     declared = read_json(config.configs / 'model_identity.json')['model_sha256']['yolo']
     assert identity['weights_sha256'] == declared
+    assert 4.0 in identity['detection_head_strides'], 'The supplied P2 checkpoint must include a stride-4 head.'
     if config.weights.is_file():
         assert sha256(config.weights) == declared
     rgb = read_rgb(config.dataset / 'images/val' / IMAGE)
@@ -340,6 +362,7 @@ def run(config, fresh=False, figures=True):
                   trace_identity=identity, detector_source=detector_source,
                   current_weights_verified=config.weights.is_file(), fresh_capture=fresh,
                   limitations=['Single selected validation image; no population-wide causal claim.',
+                               'GT-wise qualifying candidates are independent geometry diagnostics; only full-detector matched targets count as lost full-image TPs.',
                                'Trace starts after native per-pass NMS; raw network candidates are not observed.',
                                'Reproducing historical final boxes does not recover their unrecorded native candidates.',
                                'NMS-disabled and full-only variants are post-hoc diagnostics, not tuned replacements.'])
@@ -348,9 +371,15 @@ def run(config, fresh=False, figures=True):
         write_csv(output / filename, data)
     write_json(output / 'summary.json', result)
     write_json(output / 'native_trace.json', trace)
+    if fresh:
+        import shutil
+        ARCHIVE.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(output / 'native_trace.json', ARCHIVE / 'native_trace.json')
+        write_json(ARCHIVE / 'artifact_identity.json', dict(native_trace_sha256=sha256(ARCHIVE / 'native_trace.json')))
+        write_json(ARCHIVE / 'selection.json', dict(image_id=IMAGE, plan=PLAN))
     if figures:
         render(rgb, gt, pool, gt_rows, final, thresholds, output)
-    print('1497 attribution PASS: exact production reconstruction and exact greedy/native NMS indices.', flush=True)
+    print(f'{IMAGE} P2 attribution PASS: exact production reconstruction and exact greedy/native NMS indices.', flush=True)
     print('Candidate counts:', result['counts'], flush=True)
     for row in metrics:
         print(row['variant'], 'TP/FP/FN:', row['tp'], row['fp'], row['fn'], flush=True)
@@ -401,14 +430,16 @@ def render(rgb, gt, pool, rows, final, thresholds, output):
     for p in final:
         if p['score'] >= thresholds['yolo_fusion']:
             box(axes[1], p['box'], '#D97706', f"score {p['score']:.3f}")
-    axes[0].set_title(f"Full-image YOLO | threshold {thresholds['yolo_full']:.3f}")
+    axes[0].set_title(f"YOLO11n + P2 | threshold {thresholds['yolo_full']:.3f}")
     axes[1].set_title(f"Production fusion | threshold {thresholds['yolo_fusion']:.3f}")
-    fig.suptitle('1497: same image, weights and matching IoU 0.5 | green: supplied GT', fontsize=13)
+    fig.suptitle(f'{IMAGE}: same P2 weights and matching IoU 0.5 | green: supplied GT', fontsize=13)
     for suffix in ('png', 'svg'):
-        fig.savefig(output / f'1497_full_vs_fusion.{suffix}', dpi=180, bbox_inches='tight')
+        fig.savefig(output / f'p2_full_vs_fusion.{suffix}', dpi=180, bbox_inches='tight')
     plt.close(fig)
 
     fig, axes = plt.subplots(2, 2, figsize=(13, 12), constrained_layout=True)
+    for ax in axes.flat:
+        ax.axis('off')
     for ax, row in zip(axes.flat, rows):
         bounds = gt[row['gt_index'] - 1]
         full = by_id[row['best_full_id']]
@@ -424,7 +455,8 @@ def render(rgb, gt, pool, rows, final, thresholds, output):
         ax.set_ylim(min(rgb.shape[0], combined[:, 3].max() + pad), max(0, combined[:, 1].min() - pad))
         ax.axis('off')
         reason = row['first_loss_stage_at_fusion_threshold'].replace('_', ' ')
-        title = f"GT {row['gt_index']}: {reason}"
+        status = 'full TP' if row['full_matched_at_original_threshold'] else 'unmatched in full'
+        title = f"GT {row['gt_index']} ({status}): {reason}"
         detail = f"{row['best_full_id']}: score {row['full_score']:.3f}, GT IoU {row['full_gt_iou']:.3f}"
         if winner:
             detail += (f"\n{row['suppressor_id']}: score {row['suppressor_score']:.3f}, "
@@ -434,7 +466,7 @@ def render(rgb, gt, pool, rows, final, thresholds, output):
               [('#15803D', '--', 'Supplied GT'), ('#2563EB', '-', 'Full-image TP / unmatched-GT representative'),
                ('#D97706', '-', 'Actual kept NMS suppressor')]]
     fig.legend(handles=legend, loc='outside lower center', ncol=3, fontsize=10)
-    fig.suptitle('1497: exact candidate-to-suppressor trace | pair IoU > 0.5 triggers merge suppression', fontsize=13)
+    fig.suptitle(f'{IMAGE}: P2 candidate-to-suppressor trace | pair IoU > 0.5 triggers merge suppression', fontsize=13)
     for suffix in ('png', 'svg'):
-        fig.savefig(output / f'1497_nms_attribution.{suffix}', dpi=180, bbox_inches='tight')
+        fig.savefig(output / f'p2_nms_attribution.{suffix}', dpi=180, bbox_inches='tight')
     plt.close(fig)

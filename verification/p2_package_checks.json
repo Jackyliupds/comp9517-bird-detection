@@ -1,0 +1,14 @@
+{
+  "source_manifests_verified": {
+    "repository": 101,
+    "local_working_directory": 101
+  },
+  "python_modules_syntax_checked": 15,
+  "relative_readme_links_verified": true,
+  "original_frozen_test_evaluator_preserved": true,
+  "local_notebook_cache_only_run_passed": true,
+  "source_notebook_outputs_saved": true,
+  "engineering_tests_passed": 9,
+  "archived_original_commit": "7e628b9",
+  "archive_branch": "archive/original-yolo-experiments"
+}

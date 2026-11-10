@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 
 from common import Config, read_csv, read_json, sha256, write_csv, write_json
-import evaluation as e
+import frozen_test_evaluator as e
 
 CODE = Path(__file__).resolve().parent
 DISPLAY = {'P2': 'YOLO11n + P2', 'PSO-SVM': 'HOG + PSO-SVM'}
@@ -78,7 +78,7 @@ def _plot(metrics, records, output):
         ax.grid(axis='y', alpha=.18)
         ax.set_axisbelow(True)
     fig.supxlabel('IoU ≥ 0.5, 101-point AP50, top 300/image | P2 threshold 0.25; PSO-SVM margin 0.997483\n'
-                  'Saved PSO-SVM predictions; new P2 export on CPU. No matched latency benchmark.', fontsize=10)
+                  'Frozen CPU P2 export and saved PSO-SVM predictions. Matched latency is reported separately in Workflow F.', fontsize=10)
     figure = output / 'p2_pso_test_comparison.png'
     fig.savefig(figure, dpi=180, bbox_inches='tight')
     fig.savefig(figure.with_suffix('.svg'), bbox_inches='tight')

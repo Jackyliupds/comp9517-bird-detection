@@ -16,8 +16,8 @@ import evaluation as e
 import experiments
 
 CUTOFFS = (0, 4, 8, 12, 16, 24, 32, 301)
-LABELS = dict(yolo_full='Full-image YOLO', yolo_fusion='Always-on fusion',
-              yolo_adaptive='Density-gated fusion')
+LABELS = dict(yolo_full='YOLO11n + P2', yolo_fusion='P2 + always-on slices',
+              yolo_adaptive='P2 + adaptive slices')
 COLORS = dict(yolo_full='#2563EB', yolo_fusion='#0F8A75', yolo_adaptive='#8B5CF6')
 
 
@@ -89,7 +89,7 @@ def run(context, fresh=False, branches=None):
     if branches is None and fresh:
         branches = experiments.generate_predictions(config, 'val', names, methods=('yolo_full', 'yolo_fusion'))
     if branches is None:
-        archive = CODE_DIR / 'predictions/adaptive_validation'
+        archive = CODE_DIR / 'predictions/p2_adaptive_validation'
         meta = read_json(archive / 'source_identity.json')
         saved_source_meta = meta
         assert meta['identity'] == identity, 'Adaptive branch exports do not match the current data/model.'
@@ -154,7 +154,7 @@ def run(context, fresh=False, branches=None):
                    source=source_note, routing_by_gt_density=routing, thresholds_recalibrated_for_all_three_methods=True,
                    limitations=['Exploratory validation follow-up; the hypothesis was motivated by previously observed test results.',
                                 '203 comparison images exclude gate-calibration source groups, but the YOLO checkpoint used validation.',
-                                'No adaptive test result is claimed; original four-method test outputs remain unchanged.',
+                                'No adaptive test result is claimed; formal frozen P2/PSO test outputs remain unchanged.',
                                 'GT density is used only for subgroup diagnostics, never for routing.',
                                 'All branches are current-version exports; historical fusion differences are not mixed into this experiment.'])
     write_csv(output / 'calibration_candidates.csv', trials)

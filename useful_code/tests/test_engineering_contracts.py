@@ -114,14 +114,14 @@ class InputAndCacheChecks(unittest.TestCase):
         for methods in [('yolo_full',), ('yolo_fusion',), ('yolo_full', 'yolo_fusion')]:
             self.config.check_inputs(require_models=True, methods=methods)
         with self.assertRaises(FileNotFoundError):
-            self.config.check_inputs(require_models=True, methods=('baseline_svm',))
+            self.config.check_inputs(require_models=True, methods=('pso_svm',))
         self.config.weights.unlink()
         self.touch(self.config.svm_run / 'frozen_settings.json')
         self.touch(self.config.svm_run / 'models_LOCAL_ONLY.joblib')
-        self.config.check_inputs(require_models=True, methods=('baseline_svm', 'pso_svm'))
+        self.config.check_inputs(require_models=True, methods=('pso_svm',))
         with self.assertRaises(FileNotFoundError):
             self.config.check_inputs(require_models=True)
-        for methods in [(), ('unknown',), ('yolo_full', 'yolo_full')]:
+        for methods in [(), ('unknown',), ('baseline_svm',), ('yolo_full', 'yolo_full')]:
             with self.subTest(methods=methods), self.assertRaises(ValueError):
                 self.config.check_inputs(require_models=True, methods=methods)
 
@@ -137,15 +137,19 @@ class InputAndCacheChecks(unittest.TestCase):
                     experiments.validation(self.config, fresh=False)
                 infer.assert_not_called()
 
-    def test_missing_test_cache_does_not_infer_or_load_labels(self):
-        self.touch(self.config.output / 'frozen_protocol.json')
-        with patch.object(experiments, 'freeze_protocol', return_value={}), \
-                patch.object(experiments.e, 'dataset_manifest', return_value=[dict(split='test', record_id='fixture')]), \
+    def test_formal_test_rejects_fresh_or_fusion_inference(self):
+        with \
                 patch.object(experiments.e, 'load_ground_truth', side_effect=AssertionError('Labels read before cache check')), \
                 patch.object(experiments, 'generate_predictions', side_effect=AssertionError('Implicit inference')) as infer:
-            with self.assertRaisesRegex(FileNotFoundError, 'FRESH_TEST=True'):
-                experiments.final_test(dict(config=self.config), fresh=False)
+            with self.assertRaisesRegex(ValueError, 'formal P2 test export already exists'):
+                experiments.final_test(dict(config=self.config), fresh=True)
             infer.assert_not_called()
+
+    def test_old_yolo_checkpoint_is_rejected_as_p2(self):
+        import p2_workflow
+        self.touch(self.config.weights, 'old YOLO checkpoint')
+        with self.assertRaises(AssertionError):
+            p2_workflow.prepare_weights(self.config)
 
     def test_explicit_fresh_validation_allows_generation(self):
         self.touch(self.config.svm_run / 'frozen_settings.json')
