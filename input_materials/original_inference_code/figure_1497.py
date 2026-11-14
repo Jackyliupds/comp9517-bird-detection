@@ -3,7 +3,7 @@ import numpy as np
 import cv2
 import csv
 
-# ====== paths: change these to your own ======
+
 image_name = "beach_bird_1497"
 img_path = f"./Bird Dataset/images/val/{image_name}.jpg"
 label_path = f"./Bird Dataset/labels/val/{image_name}.txt"
